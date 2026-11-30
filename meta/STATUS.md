@@ -6,7 +6,7 @@
 ---
 
 ## Versão Atual
-**[0.1.13]** — 2026-11-25 — Fase 2c da grade: a tabela do JSON (Formulário) usa o mesmo `DataGrid` do CSV — sem paginação (rola por dentro), ordenar pelo cabeçalho, célula selecionada com teclado, valor que não serve ao tipo deixa o campo aberto com borda vermelha; o registro completo abre pelo nº da linha ou Shift+Enter (DEC-014). Build verde; **conferência na tela pendente** (roteiro do dono, conversa 2 de 2026-11-25).
+**[0.1.13]** — 2026-11-25 — Fase 2c da grade: a tabela do JSON (Formulário) usa o mesmo `DataGrid` do CSV — sem paginação (rola por dentro), ordenar pelo cabeçalho, célula selecionada com teclado, valor que não serve ao tipo deixa o campo aberto com borda vermelha; o registro completo abre pelo nº da linha ou Shift+Enter (DEC-014). Build verde (`9dc4f65`); **conferido na tela pelo dono em 2026-11-30: 10/10 ok.** Fase 2 da grade fechada.
 **[0.1.12]** — 2026-11-25 — Fase 2b da grade: o CSV usa o `DataGrid` compartilhado (TanStack Table v8) — largura de coluna fixa, célula selecionada com teclado (setas, Enter/F2/digitar edita, Enter grava e desce, Delete limpa), vazio não vale 0 na ordenação. Build verde; **conferido na tela pelo dono em 2026-11-25: 1 a 9 ok; 50 mil linhas abrem em poucos segundos e rolam sem travar.**
 **[0.1.11]** — 2026-11-23 — Fase 2a da grade: desfazer e refazer por arquivo (Ctrl+Z / Ctrl+Y, botões ↶ ↷). **Conferido na tela pelo dono em 2026-11-25: 7/7 ok.** *(Registro feito pela wo0009: o `/wrap` da wo0008 não chegou ao disco.)*
 **[0.1.10]** — 2026-11-17 — Fase 1 da grade (DEC-013): fechar com alteração não salva pergunta; CSV com lixeira + Desfazer, «+ Linha» visível com filtro, 3º clique tira a ordenação; CSV e JSON regravam no formato do arquivo (fim de linha, recuo, quebra final). Build verde; **conferido na tela pelo dono em 2026-11-20: 7/7 ok.**
@@ -41,10 +41,13 @@
 - [ ] **Busca Ctrl+F no SourceEditor** — highlight de ocorrências no textarea.
 - [ ] **Tooltips customizados** na toolbar do editor MD.
 - [ ] **Fase 3 da grade (DEC-013):** filtro por coluna com facetas e chips; ordenação em níveis (Shift+clique). Spec a escrever pelo chat, com a Mapoteca como referência (`ColumnFilter.svelte`, `filter/spec.ts`).
+- [ ] **Confirmar o titular do `LICENSE` (MIT):** hoje `Copyright (c) 2026 joaolucas-nds` (o dono do remoto) — `[não confirmado pelo dono]`; se for outro nome, troca de uma linha.
 - [ ] **Atualizar o `README.md` e decidir a versão do `package.json`** — README sem o modo Formulário, edição inline e Tab do CSV; `package.json` ainda em `0.1.0` (CHANGELOG está em 0.1.8). Decidir se a versão do package acompanha o CHANGELOG.
 
 ## 💬 Última conversa
-**2026-11-25 (chat + Code, wo0008–wo0010)** — Fase 2 da grade: 0.1.11 desfazer por arquivo (conferida 7/7), 0.1.12 `DataGrid` no CSV (`686097c`, conferida 1–9 + 50 mil linhas), 0.1.13 `ArrayTable` no `DataGrid` (DEC-014, wo0010, conferência pendente).
+**2026-11-30 (chat, wo0011)** — 0.1.13 conferida 10/10 `[relatado pelo dono]`; fase 2 fechada. Conversa transferida: `../261130-HANDOFF-BRIEF.md`. Próxima: spec da fase 3.
+
+**2026-11-25 (chat + Code, wo0008–wo0010)** — Fase 2 da grade: 0.1.11 desfazer por arquivo (conferida 7/7), 0.1.12 `DataGrid` no CSV (`686097c`, conferida 1–9 + 50 mil linhas), 0.1.13 `ArrayTable` no `DataGrid` (DEC-014, wo0010, `9dc4f65`).
 
 **2026-11-11 (chat + Code, wo0003)** — DEC-012: PDF no visualizador nativo do navegador (`<iframe>`), `pdfjs-dist` removido (commit `3b9cea3`, empurrado), versão 0.1.8. Build verde; conferência na tela pendente (roteiro do dono). Detalhe em `logs/2026-11-11.md`.
 

@@ -1,7 +1,7 @@
 # SPEC — Fase 2 da grade de dados: desfazer por arquivo + `DataGrid` compartilhado (CSV e arrays do JSON)
 
 > **Origem:** DEC-013 e `meta/analises/261117-ANALISE-ux-tabelas-e-json.md` (fase 2). ROADMAP F2b.
-> **Status:** 2a (`wo0008`, 0.1.11) e 2b (`wo0009`, `686097c`, 0.1.12) aplicadas e conferidas na tela (7/7 e 10/10, com 50 mil linhas sem travar, 2026-11-25); 2c em WO (`wo0010`, versão 0.1.13).
+> **Status:** **concluída** — 2a (`wo0008`, 0.1.11, 7/7), 2b (`wo0009`, `686097c`, 0.1.12, 10/10 com 50 mil linhas sem travar) e 2c (`wo0010`, `9dc4f65`, 0.1.13, 10/10 em 2026-11-30) conferidas na tela pelo dono. Os critérios abaixo ficam como registro do que foi conferido.
 > **Decidido na 2b (2026-11-25):** no campo de edição, Enter grava e DESCE uma linha (convenção de planilha; antes ficava na mesma célula); a barra «Desfazer» da exclusão fica, ao lado do Ctrl+Z; sem virtualização por enquanto — medir com `../261112-roteiro-teste/teste-50k.csv`.
 
 ## Problema

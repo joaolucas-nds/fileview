@@ -115,6 +115,9 @@ O `title` HTML já existe em todos os botões. Tooltips visuais com delay melhor
 - **2026-11-21 — O CEREBRO e as Instruções da v1.160.1 vieram SEM a linha do sistema operacional** (Windows/CMD) que o pacote da v1.135.0 trazia — parece que a escolha do SO não entrou na geração. Transplantada do vivo; vale conferir no gerador.
 - **2026-11-21 — A regra «o que sai para caber no teto sai do transplante, nunca do pacote» pegou um corte do próprio chat:** no merge da v1.135.0 a linha «Entregáveis de repo» do pacote tinha saído das Instruções para caber as linhas próprias. Voltou nesta fusão.
 
+- **2026-11-25 — O `/wrap` relatado como feito não chegou ao disco.** O dono escreveu «wo0008 aplicada e wrap feito», mas não havia commit do wrap nem «0.1.11» em STATUS/CHANGELOG/ROADMAP; o chat só viu porque procurou a versão nos três arquivos antes de escrever a WO seguinte. O registro entrou na wo0009. Sugestão ao kit: o `/wrap` gravar relatório na pasta-pai como o `/apply-wo` (com o commit), e o ritual do chat conferir a versão nos docs de estado, não só o `git log`.
+- **2026-11-25 — Âncora que é título de seção quebra script que corta por título.** Na wo0010 a âncora «## 💬 Última conversa» fez o script do Code (que separa seções por linhas com `## `) parar no meio; a segunda rodada seguiu por idempotência, sem dano. Na mesma WO, o sha1 de DEPOIS pegou um `JsonViewer.jsx` gravado com `\r\r\n`. Lições: em WO, prefira âncora na linha de CONTEÚDO logo abaixo do título; e arquivo substituído inteiro leva sha1 de depois — foi o que segurou o CR duplicado.
+
 ## 🔧 Feedback para o ASU
 
 > Observações sobre a ferramenta ASU em si (o Atualizador Automático de Scripts) — separado do Kit de Contexto, é outra ferramenta.
