@@ -290,6 +290,30 @@ O roteiro da 0.1.5 («clique na linha abre o registro») muda: agora é o nº da
 
 ---
 
+## DEC-015 — Fase 3 da grade: filtro no ▾ do cabeçalho, linha editada fica à vista, estado por arquivo aberto, entrega em 3a e 3b
+**Data:** 2026-11-30 · **Status:** aceita (fase 3 da DEC-013; spec `meta/specs/261130-grade-de-dados-fase3.md`)
+
+### Contexto
+A fase 3 traz filtro por coluna com facetas e chips e ordenação em níveis, para o CSV e o JSON (o `DataGrid` é um só). A referência é a Mapoteca (`spec.ts`, `ColumnFilter.svelte`, `DataTable.svelte`). Quatro pontos mudavam o que o dono vê; ele escolheu as quatro recomendações em 2026-11-30 `[relatado pelo dono, nesta conversa]`.
+
+### Decisão
+1. **D1:** o filtro de cada coluna abre num painel pelo ▾ do cabeçalho; filtro ligado vira chip numa barra acima da grade.
+2. **D2:** linha editada que deixa de passar no filtro **fica à vista** até o filtro ou a busca mudar, com aviso no nº da linha; a linha nova do «+ Linha» também — que por isso **deixa de limpar a busca e os filtros** (revê o «+ Linha com filtro» da 0.1.10).
+3. **D3:** filtros, busca e ordem ficam guardados **por arquivo aberto**, em memória, até fechar o arquivo (não sobrevivem a recarregar a página).
+4. **D4:** entrega em **3a** (valores + chips + níveis + D2 + D3) e **3b** (padrões + faixas), cada uma com roteiro.
+Motor de filtro único (`src/components/grid/filter.js`) sobre o texto da célula (`toText`), para CSV e JSON filtrarem igual (M8 da análise 261117).
+
+### Alternativas consideradas
+- **Linha de filtros fixa sob o cabeçalho** — gasta altura sempre, mesmo sem filtro.
+- **Linha editada some na hora** — a célula que se acabou de editar foge da mão; e o «+ Linha» teria de continuar limpando os filtros.
+- **Perder filtro e ordem ao trocar de aba** (como hoje com a ordem) — com filtro de várias colunas, refazer custa caro.
+- **Tudo numa WO** — roteiro grande demais para conferir de uma vez.
+
+### Consequências
+O estado da grade sai do componente (que continua remontando a cada aba, FIX-003) e vai para o `AppContext`, chaveado pela id do arquivo (e, no JSON, pela seção). O roteiro do «+ Linha» da 0.1.10 muda: o filtro não se limpa mais, a linha nova aparece por estar «à vista».
+
+---
+
 ## FIX-001 — PDF: ArrayBuffer detachado ao remontar o viewer
 **Data:** 2026-06-05 · **Status:** resolvida
 

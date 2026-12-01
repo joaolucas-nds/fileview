@@ -40,11 +40,13 @@
 ## 📋 Backlog (curto prazo — itens acionáveis)
 - [ ] **Busca Ctrl+F no SourceEditor** — highlight de ocorrências no textarea.
 - [ ] **Tooltips customizados** na toolbar do editor MD.
-- [ ] **Fase 3 da grade (DEC-013):** filtro por coluna com facetas e chips; ordenação em níveis (Shift+clique). Spec a escrever pelo chat, com a Mapoteca como referência (`ColumnFilter.svelte`, `filter/spec.ts`).
+- [ ] **Fase 3 da grade (DEC-013, DEC-015):** spec `meta/specs/261130-grade-de-dados-fase3.md` DECIDIDA em 2026-11-30 (▾ no cabeçalho, linha editada fica à vista, estado por arquivo aberto, 3a e 3b separadas). Próximo: WO da **3a** (filtro por valores com contagem + chips + ordenação em níveis), escrita pelo chat com teste jsdom.
 - [ ] **Confirmar o titular do `LICENSE` (MIT):** hoje `Copyright (c) 2026 joaolucas-nds` (o dono do remoto) — `[não confirmado pelo dono]`; se for outro nome, troca de uma linha.
 - [ ] **Atualizar o `README.md` e decidir a versão do `package.json`** — README sem o modo Formulário, edição inline e Tab do CSV; `package.json` ainda em `0.1.0` (CHANGELOG está em 0.1.8). Decidir se a versão do package acompanha o CHANGELOG.
 
 ## 💬 Última conversa
+**2026-11-30 (chat, wo0012)** — Spec da fase 3 escrita e decidida pelo dono (DEC-015, as quatro recomendações). Próximo: WO da 3a.
+
 **2026-11-30 (chat, wo0011)** — 0.1.13 conferida 10/10 `[relatado pelo dono]`; fase 2 fechada. Conversa transferida: `../261130-HANDOFF-BRIEF.md`. Próxima: spec da fase 3.
 
 **2026-11-25 (chat + Code, wo0008–wo0010)** — Fase 2 da grade: 0.1.11 desfazer por arquivo (conferida 7/7), 0.1.12 `DataGrid` no CSV (`686097c`, conferida 1–9 + 50 mil linhas), 0.1.13 `ArrayTable` no `DataGrid` (DEC-014, wo0010, `9dc4f65`).
