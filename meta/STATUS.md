@@ -34,7 +34,6 @@
 - **Sistema de documentação (meta/) — modo Code desde 2026-11-10 (DEC-011), método C desde 2026-12-01 (DEC-016):** CEREBRO.md (base KCM v1.172.0) + 10 docs + `SPEC.md` + `workorders/` + logs; `CLAUDE.md`, `.claude/` (skills `/apply-wo`, `/wrap`, `/sondar`) e `INSTRUCOES-DO-PROJETO.md` na raiz. ASU desligado.
 
 ## 🔧 Em Progresso
-- **Esperando o dono — colar as Instruções no painel:** o `INSTRUCOES-DO-PROJETO.md` foi fundido no merge do KCM v1.172.0 (DEC-016); o merge só fecha quando ele for colado no painel do Projeto (Projeto → Instruções). Até lá, o chat lê o texto velho em toda mensagem.
 - **Alarme do método C (DEC-016):** erros que chegaram a um commit — 0 por WO, 0 por bloco; WOs paradas seguidas por conteúdo — 0. Um erro que chegue a commit, ou duas paradas seguidas, suspende o método: a WO seguinte vai na forma «edições» e o dono decide.
 - Nada em andamento no produto. **Volta atrás combinada:** se o visual nativo do PDF não agradar, a opção C (abrir o PDF numa aba nova do navegador) está registrada em IDEAS → Adiadas.
 
@@ -49,7 +48,7 @@
 - [ ] **Atualizar o `README.md` e decidir a versão do `package.json`** — README sem o modo Formulário, edição inline e Tab do CSV; `package.json` ainda em `0.1.0` (CHANGELOG está em 0.1.8). Decidir se a versão do package acompanha o CHANGELOG.
 
 ## 💬 Última conversa
-**2026-12-01 (chat, merge do KCM v1.172.0 + wo0016)** — 0.1.14 (21/21) e 0.1.15 (4/4) conferidas pelo dono `[relatado pelo dono]`. Merge do KCM v1.172.0 por fusão de três vias; **método C adotado (DEC-016)** — o chat gravou tudo, e a wo0016 (conferência) versiona. Pendente do dono: colar as Instruções no painel. Próximo: o conserto do CSV com `;` (ver Quebrado) ou a 3b.
+**2026-12-01 (chat, merge do KCM v1.172.0 + wo0016)** — 0.1.14 (21/21) e 0.1.15 (4/4) conferidas pelo dono `[relatado pelo dono]`. Merge do KCM v1.172.0 por fusão de três vias; **método C adotado (DEC-016)** — o chat gravou tudo, e a wo0016 (conferência) versionou (`cbb4ed5`, conferida pelo chat contra o inventário: 17/17 caminhos). Instruções coladas no painel pelo dono e lidas pelo chat: merge fechado. Próximo: o conserto do CSV com `;` (ver Quebrado) ou a 3b.
 
 **2026-12-01 (chat, wo0015)** — wo0014 aplicada pelo Code (`2a81af6`, build verde). wo0015 escrita: clique do meio fecha aba e item da Sidebar (teste do chat 12/12). Achado: CSV com `;` é regravado com `,` (ver Quebrado). Panorama de tudo que está em aberto entregue no chat. Próximo: roteiros da 0.1.14 e 0.1.15.
 
