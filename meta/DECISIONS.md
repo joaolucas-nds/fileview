@@ -314,6 +314,25 @@ O estado da grade sai do componente (que continua remontando a cada aba, FIX-003
 
 ---
 
+## DEC-016 — Merge do KCM v1.172.0 e adoção do método C
+**Data:** 2026-12-01 · **Status:** aceita (emenda a DEC-011 na divisão de quem escreve o quê)
+
+### Contexto
+O pacote v1.172.0 do kit traz o **método C** para o canal pasta com o Code: o chat grava tudo o que entra no commit, e a WO só existe quando se paga. Até aqui o projeto usava a forma «edições» (DEC-011): o chat escrevia a WO com âncora e texto exato, e o Code posicionava e escrevia STATUS/DECISIONS/CHANGELOG. Medido nesta forma: a wo0014 (fase 3a) teve 1.468 linhas, porque o código já gravado e testado pelo chat ia copiado inteiro para dentro dela. O kit manda propor a troca e só fundir com o sim do dono.
+
+### Decisão
+1. **Método C adotado.** Sim do dono em 2026-12-01: «Método C: sim (registre em DECISIONS)» `[relatado pelo dono, nesta conversa]`. O chat grava código e documentos por troca exata; a WO de **conferência** só existe com um dos quatro motivos (build/teste que o chat não roda, git arriscado, lote grande, `.claude/`) e só confere e publica; fora disso, bloco de git para o dono colar. Neste projeto toda mudança de código passa por WO de conferência: o `npm run build` é do Code (o `node_modules` do repositório é do Windows).
+2. **Merge do KCM v1.172.0** por fusão de três vias (vivo, pacote v1.160.1 arquivado como base, pacote v1.172.0). CEREBRO, Instruções, `CLAUDE.md` e `settings.json` fundidos; GUIA-DO-KIT, skills `apply-wo`/`wrap`/`sondar` e molde de WO substituídos pelos do pacote.
+
+### Alternativas consideradas
+- **Manter a forma «edições»** — o Code continuaria escrevendo STATUS e DECISIONS; descartada pelo custo medido (WO de código com o arquivo inteiro dentro, âncora como ponto de quebra).
+- **Método C sem WO para código** — não cabe aqui: o chat não roda o build do repositório.
+
+### Consequências
+Mudança só de documento vira bloco de git que o dono cola no CMD. O STATUS ganha a linha do **alarme**: um erro que chegue a commit, ou duas WOs seguidas paradas por conteúdo, suspende o método (a seguinte vai na forma «edições» e o dono decide). O CONTEXT («Sobre o sistema de documentação») e o GLOSSARY descrevem o método C.
+
+---
+
 ## FIX-001 — PDF: ArrayBuffer detachado ao remontar o viewer
 **Data:** 2026-06-05 · **Status:** resolvida
 

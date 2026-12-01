@@ -225,10 +225,10 @@ Transforma o JSON num formulário visual. Pipeline:
 
 Este projeto usa o **Kit de Contexto Universal (KCM)** para manter continuidade entre conversas (cada conversa nova começa sem memória; os arquivos em `meta/` são o "disco" persistente). O comportamento completo do assistente está em `meta/CEREBRO.md` — não repita aqui, é lido à parte.
 
-**Modo Code desde 2026-11-10 (DEC-011)** — duas raias:
-- **Chat (planejamento):** lê e grava direto na pasta do projeto pelo app desktop (pasta vinculada: a pasta-pai `fileview\`, que contém o repo). Escreve inteiros CEREBRO, CONTEXT, GLOSSARY, `INSTRUCOES-DO-PROJETO.md`, LOG-TEMPLATE, análises e WOs. Git pelo chat é só leitura (`GIT_OPTIONAL_LOCKS=0`).
-- **Claude Code (execução):** implementa código, roda `npm run build`, aplica WOs (`/apply-wo`), fecha tarefa (`/wrap`), escreve STATUS/DECISIONS/CHANGELOG (append) e commita/empurra. Relatório de trabalho vai para `../AAMMDD-HHMM-code-fileview-<ato>-<alvo>.txt`.
-- IDEAS e todo doc grande e vivo mudam por WO. A divisão está em DEC-011.
+**Modo Code desde 2026-11-10 (DEC-011), no método C desde 2026-12-01 (DEC-016)** — duas raias:
+- **Chat (planejamento):** lê e grava direto na pasta do projeto pelo app desktop (pasta vinculada: a pasta-pai `fileview\`, que contém o repo). Grava **tudo o que entra no commit** — código e documentos, STATUS, DECISIONS, CHANGELOG e log inclusive —: arquivo novo inteiro, o que já existe por **troca exata** (âncora de ocorrência única, sobre o arquivo lido do disco no turno, no fim de linha dele). Código: testa numa cópia, com a bateria de `../testes-jsdom-chat/`. Git pelo chat é só leitura (`GIT_OPTIONAL_LOCKS=0`).
+- **Claude Code (execução):** só quando a WO **se paga** (build `npm run build`, git arriscado, lote grande ou `.claude/`): aplica a WO de **conferência** (`/apply-wo`) — confere `git status`, `sha1sum` e `numstat` contra o inventário, lê o diff, roda o build, commita, empurra e relata em `../AAMMDD-HHMM-code-fileview-<ato>-<alvo>.txt`. Não escreve em doc: o achado vai no relatório, e o chat registra.
+- **Sem WO** (mudança só de documento, sem `.claude/`): o chat entrega um bloco de git (`git -C "<pasta>"`, `add`/`commit`/`push` num bloco só) para o dono colar no CMD, e confere o commit no turno seguinte. A forma antiga («edições», âncora + texto que o Code posiciona) volta se o alarme do STATUS disparar.
 
 O ASU (patches `.yaml`) foi usado de 2026-06-27 a 2026-11-07 e está desligado; o histórico e as armadilhas aprendidas estão em HISTORY.md §5. O FlatDrop (cópia achatada para o Projeto do claude.ai) virou **canal de reserva** — só para quando a conversa roda sem a pasta vinculada.
 
