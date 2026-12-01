@@ -73,6 +73,10 @@ export default function Sidebar() {
           return (
             <div key={file.id}
               onClick={() => setActiveId(file.id)}
+              // Botao do meio fecha o arquivo, como na aba (mesma confirmacao
+              // do ✕); o mousedown do meio e cancelado (rolagem automatica).
+              onMouseDown={e => { if (e.button === 1) e.preventDefault() }}
+              onAuxClick={e => { if (e.button === 1) { e.preventDefault(); closeFile(file.id) } }}
               style={{
                 display: 'flex', alignItems: 'center', gap: '8px',
                 padding: '7px 12px', cursor: 'pointer',

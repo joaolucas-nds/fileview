@@ -10,6 +10,12 @@
 
 ---
 
+## [0.1.15] — 2026-12-01
+### Adicionado
+- **Abas — clique do meio fecha:** o botão do meio do mouse numa aba ou num item da barra lateral fecha o arquivo, como no navegador. Arquivo com alteração não salva pergunta antes, igual ao ✕.
+
+---
+
 ## [0.1.14] — 2026-12-01
 ### Adicionado
 - **Grade (CSV e JSON) — filtro por valores:** o ▾ de cada cabeçalho abre a lista dos valores da coluna, com a contagem de linhas que aparecem com os filtros das outras colunas e uma busca sem acento. Clique: inclui → exclui → neutro (botão direito ao contrário); «Incluir os mostrados», «Excluir os mostrados», «Limpar a coluna». Aplica na hora; mostra até 200 valores e pede para refinar a busca. Alt+↓ abre o filtro da coluna da célula selecionada.

@@ -10,11 +10,8 @@
 ### 2026-06 — CSV: mais prático, eficiente e intuitivo
 A tabela atual funciona mas não é fluida como planilha real. Melhorias desejadas: ~~Tab para mover entre células~~ (implementado em 2026-07-07, ver Concluídas), seleção de múltiplas células, copiar/colar bloco de células, resize de colunas arrastando o header, freeze de linha de cabeçalho (já tem) e possível freeze da primeira coluna. Itens ainda em aberto: seleção múltipla, copiar/colar bloco, resize de coluna, freeze da primeira coluna.
 
-### 2026-11-10 — Abas: fechar com o botão do meio do mouse
-`[relatado pelo dono]` Como nas abas do navegador: clique do meio numa aba (e no item da Sidebar) fecha o arquivo. Mesma regra do ✕ atual — arquivo com alteração não salva precisa de confirmação ou do mesmo comportamento que o ✕ já tem.
-
 ### 2026-11-10 — Abas: atalhos de teclado para fechar e alternar
-`[relatado pelo dono]` Fechar a aba ativa e alternar entre abas pelo teclado, no espírito de Ctrl+W e Ctrl+PgDn/PgUp. **Confirmado em 2026-11-11 (pesquisa do chat):** no Windows o Chrome reserva Ctrl+N, Ctrl+W, Ctrl+T, Ctrl+Tab, Ctrl+Shift+Tab e Ctrl+PgUp/PgDn — a página nem recebe esses atalhos (proposital: impede um site de prender o usuário numa aba). Saídas: atalhos próprios (ex.: Alt+W, Alt+←/→) e o clique do meio (ideia acima). Atalhos como Ctrl+P e Ctrl+S chegam à página primeiro e podem ser usados.
+`[relatado pelo dono]` Fechar a aba ativa e alternar entre abas pelo teclado, no espírito de Ctrl+W e Ctrl+PgDn/PgUp. **Confirmado em 2026-11-11 (pesquisa do chat):** no Windows o Chrome reserva Ctrl+N, Ctrl+W, Ctrl+T, Ctrl+Tab, Ctrl+Shift+Tab e Ctrl+PgUp/PgDn — a página nem recebe esses atalhos (proposital: impede um site de prender o usuário numa aba). Saídas: atalhos próprios (ex.: Alt+W, Alt+←/→) e o clique do meio (feito na 0.1.15). Atalhos como Ctrl+P e Ctrl+S chegam à página primeiro e podem ser usados.
 
 ---
 
@@ -85,6 +82,7 @@ O `title` HTML já existe em todos os botões. Tooltips visuais com delay melhor
 - **CSV: navegação por Tab entre células** — Tab confirma e move para a próxima coluna/linha (Shift+Tab volta), seguindo a ordem visível (`filtered`). 2026-07-07 (sessão 3). Ver STATUS/CHANGELOG 0.1.6.
 - **Migração ASU → modo Code** — 2026-11-10, junto do merge do KCM v1.135.0. Ver DEC-011.
 - **JSON Formulário: validar o tipo ao editar** (ideia de 2026-11-07) — 0.1.9, FIX-004: texto que não serve ao tipo não grava; `null` infere o tipo.
+- **Abas: fechar com o botão do meio do mouse** (ideia de 2026-11-10, `[relatado pelo dono]`) — 0.1.15: clique do meio na aba e no item da Sidebar fecha o arquivo, com a mesma confirmação do ✕ para arquivo não salvo.
 
 ---
 

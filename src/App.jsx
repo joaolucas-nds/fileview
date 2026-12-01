@@ -25,6 +25,11 @@ function FileTab({ file }) {
   return (
     <div
       onClick={() => setActiveId(file.id)}
+      // Botao do meio fecha a aba, como no navegador (mesma confirmacao do ✕
+      // para arquivo nao salvo). O mousedown do meio e cancelado para o Windows
+      // nao ligar a rolagem automatica; o fechamento vem no auxclick.
+      onMouseDown={e => { if (e.button === 1) e.preventDefault() }}
+      onAuxClick={e => { if (e.button === 1) { e.preventDefault(); closeFile(file.id) } }}
       style={{
         display: 'flex', alignItems: 'center', gap: '6px',
         padding: '0 12px', height: '100%', cursor: 'pointer',
