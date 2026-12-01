@@ -19,6 +19,18 @@ export function AppProvider({ children }) {
   const histRef = useRef({}) // id -> { past: [], future: [], lastAt: 0 }
   const [histVersion, setHistVersion] = useState(0)
 
+  // Estado das grades por arquivo aberto (D3, DEC-015): ordem, filtros e busca
+  // de cada tabela, para trocar de aba e voltar sem perder. A grade remonta a
+  // cada aba (FIX-003), entao o estado mora aqui. Chave = `${id}|<secao>` (o
+  // CSV usa `|csv`; o JSON, o caminho da secao). Ref, nao estado: a grade le
+  // so ao montar e grava a cada mudanca, sem re-renderizar o app. Fechar o
+  // arquivo apaga; recarregar a pagina perde (fora de escopo na spec 261130).
+  const gridStateRef = useRef({})
+  const getGridState = useCallback((key) => gridStateRef.current[key], [])
+  const saveGridState = useCallback((key, patch) => {
+    gridStateRef.current[key] = { ...gridStateRef.current[key], ...patch }
+  }, [])
+
   // Fechar ou recarregar a aba do navegador com alteracao nao salva: o navegador
   // mostra o aviso padrao dele (o texto e do navegador, nao nosso). Analise
   // 261117, G1 — antes, tudo se perdia sem pergunta.
@@ -88,6 +100,7 @@ export function AppProvider({ children }) {
       return next
     })
     delete histRef.current[id]
+    for (const k of Object.keys(gridStateRef.current)) if (k.startsWith(`${id}|`)) delete gridStateRef.current[k]
     setModes(prev => { const n = { ...prev }; delete n[id]; return n })
   }, [files])
 
@@ -158,6 +171,7 @@ export function AppProvider({ children }) {
       files, activeId, activeFile, activeMode,
       openFile, closeFile, updateContent, setMode, saveFile, setActiveId,
       undo, redo, canUndo, canRedo, histVersion,
+      getGridState, saveGridState,
     }}>
       {children}
     </AppContext.Provider>

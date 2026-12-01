@@ -433,6 +433,9 @@ function cellText(v) {
 }
 
 function ArrayTable({ value, path, onUpdate }) {
+  // Ordem, filtros e busca desta tabela guardados por arquivo e secao (D3)
+  const { activeFile, getGridState, saveGridState } = useApp()
+  const gridKey = `${activeFile?.id}|${JSON.stringify(path)}`
   const keys = useMemo(() => arrayKeys(value), [value])
   // Indice ORIGINAL da linha aberta no modal; o registro e relido de `value` a
   // cada render, entao o modal mostra o valor ja gravado depois de uma edicao
@@ -459,11 +462,13 @@ function ArrayTable({ value, path, onUpdate }) {
           canEditCell={v => canEdit && isEditablePrimitive(v ?? null)}
           onOpenRow={setOpenIdx}
           maxHeight={TABLE_MAX_HEIGHT}
+          initialState={getGridState(gridKey)}
+          onStateChange={state => saveGridState(gridKey, state)}
         />
       </div>
 
       <div style={{ fontSize: '10px', color: 'var(--text-faint)', marginTop: '5px' }}>
-        {value.length} linhas · clique seleciona · setas movem · Enter, F2 ou digitar edita · Enter grava e desce · Tab avança · Esc cancela · clique no cabeçalho ordena · o nº da linha (ou Shift+Enter) abre o registro completo{canEdit ? '' : ' · edição indisponível para esta seção'}
+        {value.length} linhas · clique seleciona · setas movem · Enter, F2 ou digitar edita · Enter grava e desce · Tab avança · Esc cancela · clique no cabeçalho ordena (Shift+clique soma nível) · ▾ filtra por valores (Alt+↓) · o nº da linha (ou Shift+Enter) abre o registro completo{canEdit ? '' : ' · edição indisponível para esta seção'}
       </div>
 
       {openIdx !== null && value[openIdx] && (

@@ -6,6 +6,7 @@
 ---
 
 ## Versão Atual
+**[0.1.14]** — 2026-12-01 — Fase 3a da grade (DEC-015): ▾ no cabeçalho filtra por valores (três estados, contagem com os filtros das outras colunas, busca sem acento, até 200 valores), chips com «Limpar filtros», ordenação em níveis (Shift+clique, até 3), Alt+↓; linha editada fica à vista (o «+ Linha» não limpa mais a busca); filtros, busca e ordem guardados por arquivo aberto; o JSON ganha busca na tabela. Build verde (commit da wo0014); **conferência na tela pendente (roteiro do dono de 2026-12-01).**
 **[0.1.13]** — 2026-11-25 — Fase 2c da grade: a tabela do JSON (Formulário) usa o mesmo `DataGrid` do CSV — sem paginação (rola por dentro), ordenar pelo cabeçalho, célula selecionada com teclado, valor que não serve ao tipo deixa o campo aberto com borda vermelha; o registro completo abre pelo nº da linha ou Shift+Enter (DEC-014). Build verde (`9dc4f65`); **conferido na tela pelo dono em 2026-11-30: 10/10 ok.** Fase 2 da grade fechada.
 **[0.1.12]** — 2026-11-25 — Fase 2b da grade: o CSV usa o `DataGrid` compartilhado (TanStack Table v8) — largura de coluna fixa, célula selecionada com teclado (setas, Enter/F2/digitar edita, Enter grava e desce, Delete limpa), vazio não vale 0 na ordenação. Build verde; **conferido na tela pelo dono em 2026-11-25: 1 a 9 ok; 50 mil linhas abrem em poucos segundos e rolam sem travar.**
 **[0.1.11]** — 2026-11-23 — Fase 2a da grade: desfazer e refazer por arquivo (Ctrl+Z / Ctrl+Y, botões ↶ ↷). **Conferido na tela pelo dono em 2026-11-25: 7/7 ok.** *(Registro feito pela wo0009: o `/wrap` da wo0008 não chegou ao disco.)*
@@ -40,11 +41,13 @@
 ## 📋 Backlog (curto prazo — itens acionáveis)
 - [ ] **Busca Ctrl+F no SourceEditor** — highlight de ocorrências no textarea.
 - [ ] **Tooltips customizados** na toolbar do editor MD.
-- [ ] **Fase 3 da grade (DEC-013, DEC-015):** spec `meta/specs/261130-grade-de-dados-fase3.md` DECIDIDA em 2026-11-30 (▾ no cabeçalho, linha editada fica à vista, estado por arquivo aberto, 3a e 3b separadas). Próximo: WO da **3a** (filtro por valores com contagem + chips + ordenação em níveis), escrita pelo chat com teste jsdom.
+- [ ] **Fase 3 da grade (DEC-013, DEC-015):** 3a entregue na 0.1.14 (wo0014) — falta a conferência na tela pelo dono. Depois: WO da **3b** (padrões `aço*`/`*terra` palavra a palavra e faixas ≥ ≤ — a Mapoteca tem a lógica em `spec.ts`), spec `meta/specs/261130-grade-de-dados-fase3.md`; o filtro novo entra no motor `src/components/grid/filter.js`.
 - [ ] **Confirmar o titular do `LICENSE` (MIT):** hoje `Copyright (c) 2026 joaolucas-nds` (o dono do remoto) — `[não confirmado pelo dono]`; se for outro nome, troca de uma linha.
 - [ ] **Atualizar o `README.md` e decidir a versão do `package.json`** — README sem o modo Formulário, edição inline e Tab do CSV; `package.json` ainda em `0.1.0` (CHANGELOG está em 0.1.8). Decidir se a versão do package acompanha o CHANGELOG.
 
 ## 💬 Última conversa
+**2026-12-01 (chat, wo0014)** — Fase 3a escrita e testada pelo chat (jsdom: CSV 65/65, JSON 23/23, 3 mil linhas 6/6; motor com 50 mil linhas medido sem DOM). Próximo: roteiro do dono da 0.1.14, depois a WO da 3b.
+
 **2026-11-30 (chat, wo0012)** — Spec da fase 3 escrita e decidida pelo dono (DEC-015, as quatro recomendações). Próximo: WO da 3a.
 
 **2026-11-30 (chat, wo0011)** — 0.1.13 conferida 10/10 `[relatado pelo dono]`; fase 2 fechada. Conversa transferida: `../261130-HANDOFF-BRIEF.md`. Próxima: spec da fase 3.

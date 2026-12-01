@@ -10,6 +10,20 @@
 
 ---
 
+## [0.1.14] — 2026-12-01
+### Adicionado
+- **Grade (CSV e JSON) — filtro por valores:** o ▾ de cada cabeçalho abre a lista dos valores da coluna, com a contagem de linhas que aparecem com os filtros das outras colunas e uma busca sem acento. Clique: inclui → exclui → neutro (botão direito ao contrário); «Incluir os mostrados», «Excluir os mostrados», «Limpar a coluna». Aplica na hora; mostra até 200 valores e pede para refinar a busca. Alt+↓ abre o filtro da coluna da célula selecionada.
+- **Chips:** cada filtro ligado (e a busca do CSV) vira um chip acima da grade; clique reabre, ✕ tira, «Limpar filtros» tira todos. O ▾ da coluna filtrada fica destacado.
+- **Ordenação em níveis:** Shift+clique no cabeçalho soma a coluna como próximo nível (até 3), inverte ou tira; o cabeçalho mostra ▲¹ ▼².
+- **JSON — busca na tabela:** a tabela do Formulário ganha caixa de busca e a contagem «N / total linhas».
+
+### Modificado
+- **Linha editada fica à vista:** a linha que deixa de passar no filtro depois de editada continua na tela, com um ponto âmbar no nº, até o filtro ou a busca mudar. O «+ Linha» não limpa mais a busca nem os filtros: a linha nova aparece do mesmo jeito.
+- **Filtros, busca e ordem guardados por arquivo aberto:** trocar de aba e voltar não perde mais nada disso; fechar o arquivo esquece.
+- **Busca sem acento:** «sao» acha «São Paulo».
+
+---
+
 ## [0.1.13] — 2026-11-25
 ### Modificado
 - **JSON (Formulário) — tabela nova:** arrays de objetos usam a mesma grade do CSV. Sem paginação (a tabela rola por dentro, cabeçalho preso); clique no cabeçalho ordena; célula selecionada com teclado (setas, Enter/F2/digitar edita, Enter grava e desce, Tab avança, Esc cancela, Delete limpa).

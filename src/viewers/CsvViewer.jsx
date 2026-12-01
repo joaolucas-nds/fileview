@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import Papa from 'papaparse'
 import { useApp } from '../context/AppContext'
 import DataGrid from '../components/DataGrid'
@@ -6,12 +6,17 @@ import DataGrid from '../components/DataGrid'
 /**
  * Visualizador/editor de CSV. Desde a fase 2b (spec 261123, DEC-013) a tabela
  * em si e o DataGrid compartilhado; aqui ficam o que e do CSV: ler e regravar
- * o arquivo no formato original, a barra (filtro, contagem, «+ Linha») e o
- * «Desfazer» da exclusao de linha.
+ * o arquivo no formato original, a barra (busca, contagem, «+ Linha») e o
+ * «Desfazer» da exclusao de linha. Filtros por coluna, chips e ordem em niveis
+ * sao da grade (fase 3a); a busca, a ordem e os filtros ficam guardados por
+ * arquivo aberto no AppContext (D3, DEC-015).
  */
 export default function CsvViewer() {
-  const { activeFile, updateContent } = useApp()
-  const [search, setSearch] = useState('')
+  const { activeFile, updateContent, getGridState, saveGridState } = useApp()
+  // Estado da grade deste arquivo (D3): sobrevive a trocar de aba, some ao fechar
+  const gridKey = activeFile ? `${activeFile.id}|csv` : null
+  const [search, setSearch] = useState(() => (gridKey && getGridState(gridKey)?.search) || '')
+  useEffect(() => { if (gridKey) saveGridState(gridKey, { search }) }, [gridKey, search, saveGridState])
   const [visibleCount, setVisibleCount] = useState(0)
   // Pedido para a grade abrir uma celula (o «+ Linha» abre a 1a da linha nova)
   const [editRequest, setEditRequest] = useState(null)
@@ -39,13 +44,12 @@ export default function CsvViewer() {
     updateContent(activeFile.id, serialize(newData))
   }
 
-  // + Linha: com filtro ativo a linha nova (vazia) nao passaria no filtro e o
-  // botao pareceria nao fazer nada (analise 261117, U11) — limpa o filtro e ja
-  // abre a primeira celula da linha nova.
+  // + Linha: a linha nova entra «a vista» na grade mesmo com busca ou filtro
+  // ligados (D2, DEC-015) — por isso nao limpa mais a busca nem os filtros, como
+  // fazia desde a 0.1.10 (analise 261117, U11) — e ja abre a primeira celula.
   const addRow = () => {
     const emptyRow = Object.fromEntries(headers.map(h => [h, '']))
     updateContent(activeFile.id, serialize([...data, emptyRow]))
-    setSearch('')
     if (headers.length) setEditRequest({ rowIdx: data.length, col: headers[0], nonce: Date.now() })
   }
 
@@ -78,7 +82,7 @@ export default function CsvViewer() {
         <input
           value={search}
           onChange={e => setSearch(e.target.value)}
-          placeholder="Filtrar linhas…"
+          placeholder="Buscar (sem acento)…"
           style={{
             padding: '5px 10px', border: '1px solid var(--border)',
             borderRadius: 'var(--radius-sm)', fontSize: '13px',
@@ -125,7 +129,10 @@ export default function CsvViewer() {
         <DataGrid
           columns={headers}
           rows={data}
-          globalFilter={search}
+          search={search}
+          onSearchChange={setSearch}
+          initialState={getGridState(gridKey)}
+          onStateChange={state => saveGridState(gridKey, state)}
           onCommit={commitValue}
           onDeleteRow={deleteRow}
           editRequest={editRequest}
@@ -137,7 +144,7 @@ export default function CsvViewer() {
         padding: '4px 16px', borderTop: '1px solid var(--border)',
         background: 'var(--surface)', fontSize: '11px', color: 'var(--text-faint)', flexShrink: 0,
       }}>
-        Clique seleciona · setas movem · Enter, F2 ou digitar edita · Enter confirma e desce · Tab confirma e avança · Esc cancela · Delete limpa · clique no cabeçalho ordena (3º clique tira a ordem) · lixeira exclui (Desfazer na barra ou Ctrl+Z)
+        Clique seleciona · setas movem · Enter, F2 ou digitar edita · Enter confirma e desce · Tab confirma e avança · Esc cancela · Delete limpa · clique no cabeçalho ordena (3º clique tira a ordem; Shift+clique soma nível) · ▾ filtra por valores (Alt+↓) · lixeira exclui (Desfazer na barra ou Ctrl+Z)
       </div>
     </div>
   )
