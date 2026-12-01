@@ -10,6 +10,13 @@
 
 ---
 
+## [0.1.16] — 2026-12-01
+### Corrigido
+- **CSV com `;` (Excel em pt-BR):** a primeira edição regravava o arquivo com `,` e punha aspas em `10,5`. Agora o separador do arquivo (`;`, `,`, tab) é mantido.
+- **BOM UTF-8:** arquivo de texto que vinha com BOM (o Excel o põe no CSV) era salvo sem ele. Agora sai como entrou; valeu também para JSON, Markdown e os demais formatos de texto.
+
+---
+
 ## [0.1.15] — 2026-12-01
 ### Adicionado
 - **Abas — clique do meio fecha:** o botão do meio do mouse numa aba ou num item da barra lateral fecha o arquivo, como no navegador. Arquivo com alteração não salva pergunta antes, igual ao ✕.

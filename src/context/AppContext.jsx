@@ -52,6 +52,7 @@ export function AppProvider({ children }) {
     })
 
     let content
+    let bom = false
     if (ext === 'pdf') {
       // PDF vira Blob URL (string): é o que o <iframe> do PdfViewer abre (DEC-012).
       // Origem da regra (FIX-001): quando o PDF.js desenhava o PDF, o transfer do
@@ -61,13 +62,19 @@ export function AppProvider({ children }) {
       const blob = new Blob([buf], { type: 'application/pdf' })
       content = URL.createObjectURL(blob)
     } else {
-      content = await file.text()
+      // Texto: decodifica os bytes a mao para saber se havia BOM UTF-8 (o Excel
+      // o poe no CSV). `file.text()` o descartava calado e o Salvar gravava sem
+      // ele (FIX-006). O BOM nao entra no `content` (os viewers nao o veem);
+      // `bom` o devolve no Salvar.
+      const bytes = new Uint8Array(await file.arrayBuffer())
+      bom = bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF
+      content = new TextDecoder('utf-8').decode(bytes)
     }
 
     const id = `${file.name}-${Date.now()}`
     const fileObj = {
       id, name: file.name, ext, content,
-      originalContent: content, isDirty: false, size: file.size,
+      originalContent: content, isDirty: false, size: file.size, bom,
     }
 
     setFiles(prev => {
@@ -154,7 +161,8 @@ export function AppProvider({ children }) {
     setFiles(prev => {
       const file = prev.find(f => f.id === id)
       if (!file || file.ext === 'pdf') return prev
-      const blob = new Blob([file.content], { type: 'text/plain' })
+      // Devolve o BOM que o arquivo tinha ao abrir (FIX-006)
+      const blob = new Blob([file.bom ? '\uFEFF' + file.content : file.content], { type: 'text/plain' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url; a.download = file.name; a.click()

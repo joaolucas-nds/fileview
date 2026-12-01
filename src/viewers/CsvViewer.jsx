@@ -21,19 +21,22 @@ export default function CsvViewer() {
   // Pedido para a grade abrir uma celula (o «+ Linha» abre a 1a da linha nova)
   const [editRequest, setEditRequest] = useState(null)
 
-  const { data, headers } = useMemo(() => {
-    if (!activeFile?.content) return { data: [], headers: [] }
+  // O Papa descobre o separador (`,`, `;`, tab...) e o devolve em
+  // `meta.delimiter`: o serialize regrava com ele (FIX-006).
+  const { data, headers, delimiter } = useMemo(() => {
+    if (!activeFile?.content) return { data: [], headers: [], delimiter: ',' }
     const result = Papa.parse(activeFile.content, { header: true, skipEmptyLines: true })
-    return { data: result.data, headers: result.meta.fields || [] }
+    return { data: result.data, headers: result.meta.fields || [], delimiter: result.meta.delimiter || ',' }
   }, [activeFile?.content])
 
-  // Regrava o CSV no formato do arquivo aberto: mesmo fim de linha (o
-  // Papa.unparse usa CRLF por padrao) e a quebra final, se havia. Antes toda
+  // Regrava o CSV no formato do arquivo aberto: mesmo separador (o padrao do
+  // Papa.unparse e `,` — um CSV com `;` do Excel virava `,`, FIX-006), mesmo
+  // fim de linha (o Papa.unparse usa CRLF por padrao) e a quebra final, se havia. Antes toda
   // edicao num CSV LF reescrevia o arquivo inteiro (analise 261117, decisao 3).
   // `columns` fixa a ordem das colunas pelo cabecalho original.
   const serialize = (rows) => {
     const nl = activeFile.content.includes('\r\n') ? '\r\n' : '\n'
-    const out = Papa.unparse(rows, { newline: nl, columns: headers })
+    const out = Papa.unparse(rows, { newline: nl, columns: headers, delimiter })
     return activeFile.content.endsWith('\n') ? out + nl : out
   }
 

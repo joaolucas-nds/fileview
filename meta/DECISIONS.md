@@ -386,3 +386,14 @@ Mudança só de documento vira bloco de git que o dono cola no CMD. O STATUS gan
 - **Solução:** o texto fica no lugar, invisível, segurando a largura; o `<input>` vai por cima da célula (`position: absolute; inset: 0`) e o ✕ fica fora, à direita, também por cima.
 - **Lição:** edição em célula não pode mudar a geometria da tabela — o editor se sobrepõe, não substitui. (A grade compartilhada da análise 261117 resolveria de vez com largura de coluna definida.)
 - **Arquivo:** `src/viewers/CsvViewer.jsx`
+
+---
+
+## FIX-006 — CSV com `;` virava `,` e o BOM UTF-8 se perdia
+**Data:** 2026-12-01 · **Status:** resolvida
+
+- **Sintoma:** `[medido pelo chat em 2026-12-01]` um CSV do Excel em pt-BR (`id;nome;valor`, com BOM) era regravado na primeira edição como `id,nome,valor`, com `"10,5"` entre aspas, e o Salvar baixava o arquivo sem o BOM.
+- **Causa raiz:** duas, independentes. (1) O `serialize` do `CsvViewer` chamava `Papa.unparse` sem `delimiter`, e o padrão dele é `,` — o separador que o `Papa.parse` tinha detectado se perdia. (2) O `openFile` lia o texto com `file.text()`, que pela regra do navegador descarta o BOM; o conteúdo nunca o tinha, e o `saveFile` não tinha como devolvê-lo. O registro anterior no STATUS culpava o `Papa.parse` pelo BOM — errado, e valia para todo formato de texto, não só o CSV.
+- **Solução:** o `CsvViewer` guarda `meta.delimiter` e o passa ao `unparse`. O `openFile` lê os bytes, marca `bom` quando começam com `EF BB BF` e decodifica com `TextDecoder`; o BOM fica FORA do `content` (os viewers e o `JSON.parse` não o veem) e o `saveFile` o põe de volta. O bug quebrava a regra da DEC-013 (arquivo volta no formato original); agora ela vale também para o separador e o BOM.
+- **Lição:** «formato original» tem mais dimensões do que as que se mediu primeiro (fim de linha, recuo, quebra final): separador e BOM também. E o navegador apaga o BOM sem avisar — ausência dele no `content` não prova que o arquivo não o tinha.
+- **Arquivos:** `src/context/AppContext.jsx`, `src/viewers/CsvViewer.jsx`

@@ -6,6 +6,7 @@
 ---
 
 ## Versão Atual
+**[0.1.16]** — 2026-12-01 — CSV separado por `;` (padrão do Excel em pt-BR) e tab regravados com o mesmo separador; arquivo de texto com BOM UTF-8 (CSV do Excel, JSON...) salva com o BOM (FIX-006). Build verde (commit da wo0017); **conferência na tela pendente (roteiro do dono de 2026-12-01).**
 **[0.1.15]** — 2026-12-01 — Abas: clique do meio na aba e no item da Sidebar fecha o arquivo (arquivo não salvo pede a mesma confirmação do ✕). Build verde (`85280b9`); **conferido na tela pelo dono em 2026-12-01: 4/4 ok** `[relatado pelo dono]`.
 **[0.1.14]** — 2026-12-01 — Fase 3a da grade (DEC-015): ▾ no cabeçalho filtra por valores (três estados, contagem com os filtros das outras colunas, busca sem acento, até 200 valores), chips com «Limpar filtros», ordenação em níveis (Shift+clique, até 3), Alt+↓; linha editada fica à vista (o «+ Linha» não limpa mais a busca); filtros, busca e ordem guardados por arquivo aberto; o JSON ganha busca na tabela. Build verde (`2a81af6`); **conferido na tela pelo dono em 2026-12-01: 21/21 ok** `[relatado pelo dono]`. Fase 3a da grade fechada.
 **[0.1.13]** — 2026-11-25 — Fase 2c da grade: a tabela do JSON (Formulário) usa o mesmo `DataGrid` do CSV — sem paginação (rola por dentro), ordenar pelo cabeçalho, célula selecionada com teclado, valor que não serve ao tipo deixa o campo aberto com borda vermelha; o registro completo abre pelo nº da linha ou Shift+Enter (DEC-014). Build verde (`9dc4f65`); **conferido na tela pelo dono em 2026-11-30: 10/10 ok.** Fase 2 da grade fechada.
@@ -38,7 +39,7 @@
 - Nada em andamento no produto. **Volta atrás combinada:** se o visual nativo do PDF não agradar, a opção C (abrir o PDF numa aba nova do navegador) está registrada em IDEAS → Adiadas.
 
 ## ❌ Quebrado / Com Problema
-- **CSV separado por `;` (padrão do Excel em pt-BR) é regravado com `,` na primeira edição** — o `Papa.parse` detecta o `;`, mas o `serialize` do `CsvViewer` chama `Papa.unparse` sem `delimiter`; um `10,5` vira `"10,5"`. Também se perde o BOM (`\uFEFF`) que o Excel põe no início: o `Papa.parse` o tira e o `serialize` não devolve. Quebra a regra da DEC-013 (arquivo volta no formato original). `[medido pelo chat em 2026-12-01: papaparse 5.4.1 no contêiner, entrada `id;nome;valor` → saída `id,nome,valor`]` Conserto: guardar `meta.delimiter` e se havia BOM, e passar ao `unparse`. Ainda não corrigido.
+- Nenhum bug conhecido no produto.
 
 ## 📋 Backlog (curto prazo — itens acionáveis)
 - [ ] **Busca Ctrl+F no SourceEditor** — highlight de ocorrências no textarea.
@@ -48,6 +49,8 @@
 - [ ] **Atualizar o `README.md` e decidir a versão do `package.json`** — README sem o modo Formulário, edição inline e Tab do CSV; `package.json` ainda em `0.1.0` (CHANGELOG está em 0.1.8). Decidir se a versão do package acompanha o CHANGELOG.
 
 ## 💬 Última conversa
+**2026-12-01 (chat, wo0017)** — Bloco do fechamento do merge conferido (`5e3463c`). Conserto do CSV com `;` e do BOM (FIX-006): o BOM se perdia na ABERTURA (`file.text()`), não no Papa como o STATUS dizia. Teste do chat 10/10 + regressão 65/65, 23/23, 6/6, 12/12. Próximo: roteiro da 0.1.16; depois a 3b.
+
 **2026-12-01 (chat, merge do KCM v1.172.0 + wo0016)** — 0.1.14 (21/21) e 0.1.15 (4/4) conferidas pelo dono `[relatado pelo dono]`. Merge do KCM v1.172.0 por fusão de três vias; **método C adotado (DEC-016)** — o chat gravou tudo, e a wo0016 (conferência) versionou (`cbb4ed5`, conferida pelo chat contra o inventário: 17/17 caminhos). Instruções coladas no painel pelo dono e lidas pelo chat: merge fechado. Próximo: o conserto do CSV com `;` (ver Quebrado) ou a 3b.
 
 **2026-12-01 (chat, wo0015)** — wo0014 aplicada pelo Code (`2a81af6`, build verde). wo0015 escrita: clique do meio fecha aba e item da Sidebar (teste do chat 12/12). Achado: CSV com `;` é regravado com `,` (ver Quebrado). Panorama de tudo que está em aberto entregue no chat. Próximo: roteiros da 0.1.14 e 0.1.15.

@@ -116,7 +116,8 @@ fileview/
 - `files` — array de objetos `{ id, name, ext, content, originalContent, isDirty, size }`.
   - `id` = `` `${file.name}-${Date.now()}` `` — string única por sessão de abertura.
   - `ext` = extensão em minúsculo, sem o ponto (`"json"`, `"md"`, etc.), extraída de `file.name.split('.').pop().toLowerCase()`.
-  - `content` — **para a maioria dos formatos é uma STRING de texto** (lida via `file.text()`). **Para PDF é uma BLOB URL** (string tipo `blob:http://localhost:5173/uuid`), NUNCA um ArrayBuffer — ver armadilha #1 / FIX-001 abaixo, é o bug mais caro do projeto até agora.
+  - `content` — **para a maioria dos formatos é uma STRING de texto** (decodificada dos bytes com `TextDecoder` — desde 0.1.16, FIX-006; antes `file.text()`, que descarta o BOM). **Para PDF é uma BLOB URL** (string tipo `blob:http://localhost:5173/uuid`), NUNCA um ArrayBuffer — ver armadilha #1 / FIX-001 abaixo, é o bug mais caro do projeto até agora.
+  - `bom` — `true` se o arquivo de texto começava com o BOM UTF-8 (`EF BB BF`). O BOM não entra no `content` (os viewers nunca o veem; `JSON.parse` quebraria com ele); `saveFile` o devolve na frente (FIX-006).
   - `originalContent` — snapshot do `content` no momento da abertura; comparado com `content` atual para calcular `isDirty`.
   - `isDirty` — `content !== originalContent`. Controla o dot laranja na Sidebar/tab e a visibilidade do botão "Salvar ↓".
   - `size` — `file.size` em bytes, só para exibição (`fmt()` na Sidebar formata como B/KB/MB).
@@ -176,7 +177,7 @@ Transforma o JSON num formulário visual. Pipeline:
 
 ## Como o CsvViewer e o DataGrid funcionam (desde 0.1.12, fase 2b)
 
-- **`CsvViewer.jsx`** cuida do que é do CSV: `Papa.parse(content, { header: true, skipEmptyLines: true })` → `{ data, headers }`; `serialize` regrava no formato original (fim de linha, quebra final, ordem das colunas — DEC-013); a barra (busca, contagem, «+ Linha») e o «Desfazer» da exclusão. A tabela em si é o `DataGrid`. Desde 0.1.14 a busca fica guardada por arquivo (`getGridState`) e o «+ Linha» não limpa mais a busca nem os filtros: a linha nova entra «à vista» (D2).
+- **`CsvViewer.jsx`** cuida do que é do CSV: `Papa.parse(content, { header: true, skipEmptyLines: true })` → `{ data, headers }`; `serialize` regrava no formato original (separador `meta.delimiter` do Papa — `;`, `,` ou tab, FIX-006 —, fim de linha, quebra final, ordem das colunas — DEC-013); a barra (busca, contagem, «+ Linha») e o «Desfazer» da exclusão. A tabela em si é o `DataGrid`. Desde 0.1.14 a busca fica guardada por arquivo (`getGridState`) e o «+ Linha» não limpa mais a busca nem os filtros: a linha nova entra «à vista» (D2).
 - **`src/components/DataGrid.jsx`** é a grade compartilhada pelo CSV e (desde 0.1.13) pelo `ArrayTable` do JSON. Ordenar e filtrar vêm do **TanStack Table v8** (`getSortedRowModel`, `getFilteredRowModel`); visual e teclado são nossos.
 - **Identidade da linha = índice no `data` original** (`getRowId: (_, index) => String(index)`). Toda edição volta por `onCommit(índiceOriginal, coluna, valor)` — a regra do FIX-002, sem o antigo `__dataIdx`.
 - **Seleção e edição guardam a identidade da célula** (`{ rowId, col }`), não a posição: ordenar ou filtrar não troca a célula selecionada. Teclado com a grade em foco: setas movem (ordem visível), Enter/F2 editam, tecla imprimível começa a editar substituindo, Delete limpa, Tab avança, Esc tira a seleção. No campo: Enter grava e desce, Tab grava e abre a próxima (na borda, fecha), Esc cancela, sair do campo grava. Ctrl+Z/Ctrl+Y não são tratados pela grade: seguem para o desfazer do arquivo (fase 2a).
@@ -220,6 +221,8 @@ Transforma o JSON num formulário visual. Pipeline:
 **Sub-armadilha de tabela HTML (dentro de DEC-008, não numerada como as 6 principais mas real):** `table-layout: auto` (o padrão do HTML) deixa o browser expandir colunas livremente para caber o conteúdo — isso é **incompatível** com `text-overflow: ellipsis`, que só funciona com `table-layout: fixed` + largura explícita por coluna. Vale lembrar em qualquer tabela HTML nova do projeto.
 
 **Sub-armadilha de interação (DEC-010):** o DOM dispara `click` DUAS vezes antes do `dblclick`. Qualquer UI que combine "clique simples faz X" com "duplo clique dentro dele faz Y" precisa desambiguar (timer que o 2º clique cancela, ou outro gatilho para X). No `ArrayTable` é o `ROW_CLICK_DELAY`.
+
+**Sub-armadilha de leitura (FIX-006):** `Blob.text()` (e o `TextDecoder` padrão) DESCARTAM o BOM UTF-8 — é a regra do navegador, sem aviso. Quem precisa saber se havia BOM lê os bytes (`arrayBuffer()`) e olha os três primeiros. E o `Papa.unparse` usa `,` por padrão: sem `delimiter`, um CSV com `;` vira `,`.
 
 ## Sobre o sistema de documentação (meta/) e o modo de trabalho
 
