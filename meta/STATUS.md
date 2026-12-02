@@ -6,7 +6,7 @@
 ---
 
 ## Versão Atual
-**[0.1.17]** — 2026-12-02 — Fase 3b da grade (DEC-015): aba «Padrões» no ▾ de coluna de texto (`aço`, `aço*`, `*terra`, `*metal*`, palavra a palavra, sem acento e sem caixa, três estados — o neutro fica guardado sem filtrar) e aba «Faixa» em coluna numérica (≥ e ≤); chips com padrões e faixa; número em formato pt-BR (`10,5`, `1.234,56`) vale na faixa e na ordenação. Build verde (commit da wo0018); **conferência na tela pendente (roteiro do dono de 2026-12-02).**
+**[0.1.17]** — 2026-12-02 — Fase 3b da grade (DEC-015): aba «Padrões» no ▾ de coluna de texto (`aço`, `aço*`, `*terra`, `*metal*`, palavra a palavra, sem acento e sem caixa, três estados — o neutro fica guardado sem filtrar) e aba «Faixa» em coluna numérica (≥ e ≤); chips com padrões e faixa; número em formato pt-BR (`10,5`, `1.234,56`) vale na faixa e na ordenação. Build verde (`f03fb68`); **conferido na tela pelo dono em 2026-12-02: 7/7 ok** `[relatado pelo dono]`. Fase 3 da grade fechada.
 **[0.1.16]** — 2026-12-01 — CSV separado por `;` (padrão do Excel em pt-BR) e tab regravados com o mesmo separador; arquivo de texto com BOM UTF-8 (CSV do Excel, JSON...) salva com o BOM (FIX-006). Build verde (`5eb0c27`); **conferido na tela pelo dono em 2026-12-01: 5/5 ok** `[relatado pelo dono]`.
 **[0.1.15]** — 2026-12-01 — Abas: clique do meio na aba e no item da Sidebar fecha o arquivo (arquivo não salvo pede a mesma confirmação do ✕). Build verde (`85280b9`); **conferido na tela pelo dono em 2026-12-01: 4/4 ok** `[relatado pelo dono]`.
 **[0.1.14]** — 2026-12-01 — Fase 3a da grade (DEC-015): ▾ no cabeçalho filtra por valores (três estados, contagem com os filtros das outras colunas, busca sem acento, até 200 valores), chips com «Limpar filtros», ordenação em níveis (Shift+clique, até 3), Alt+↓; linha editada fica à vista (o «+ Linha» não limpa mais a busca); filtros, busca e ordem guardados por arquivo aberto; o JSON ganha busca na tabela. Build verde (`2a81af6`); **conferido na tela pelo dono em 2026-12-01: 21/21 ok** `[relatado pelo dono]`. Fase 3a da grade fechada.
@@ -45,12 +45,12 @@
 ## 📋 Backlog (curto prazo — itens acionáveis)
 - [ ] **Busca Ctrl+F no SourceEditor** — highlight de ocorrências no textarea.
 - [ ] **Tooltips customizados** na toolbar do editor MD.
-- [ ] **Fase 3 da grade (DEC-013, DEC-015):** 3a conferida (0.1.14); 3b entregue na 0.1.17 (wo0018) — falta a conferência na tela pelo dono. Com ela, a fase 3 fecha; a seguinte é a **fase 4** (agrupar com totais), que pede spec.
+- [ ] **Fase 4 da grade (DEC-013):** agrupar (até 3 níveis) com totais — a fase 3 fechou na 0.1.17 (3a e 3b conferidas). Próximo: spec da fase 4 (o QUÊ e as decisões que mudam o que o dono vê), antes de qualquer WO.
 - [ ] **Confirmar o titular do `LICENSE` (MIT):** hoje `Copyright (c) 2026 joaolucas-nds` (o dono do remoto) — `[não confirmado pelo dono]`; se for outro nome, troca de uma linha.
 - [ ] **Atualizar o `README.md` e decidir a versão do `package.json`** — README sem o modo Formulário, edição inline e Tab do CSV; `package.json` ainda em `0.1.0` (CHANGELOG está em 0.1.8). Decidir se a versão do package acompanha o CHANGELOG.
 
 ## 💬 Última conversa
-**2026-12-02 (chat, wo0018)** — Bloco do registro da 0.1.16 conferido (`484b258`). Fase 3b escrita e testada pelo chat: motor 20/20, tela 26/26 (os dois falham contra o código de antes); regressão 65/65, 23/23, 6/6, 10/10, 12/12. Próximo: roteiro da 0.1.17; depois, spec da fase 4.
+**2026-12-02 (chat, wo0018)** — Bloco do registro da 0.1.16 conferido (`484b258`). Fase 3b escrita e testada pelo chat: motor 20/20, tela 26/26 (os dois falham contra o código de antes); regressão 65/65, 23/23, 6/6, 10/10, 12/12. wo0018 aplicada (`f03fb68`, build verde, 9 caminhos = inventário + a WO) e roteiro 7/7 `[relatado pelo dono]`: fase 3 fechada. Próximo: spec da fase 4.
 
 **2026-12-01 (chat, wo0017)** — Bloco do fechamento do merge conferido (`5e3463c`). Conserto do CSV com `;` e do BOM (FIX-006): o BOM se perdia na ABERTURA (`file.text()`), não no Papa como o STATUS dizia. Teste do chat 10/10 + regressão 65/65, 23/23, 6/6, 12/12. wo0017 aplicada (`5eb0c27`, build verde, 8 caminhos = inventário + a WO) e roteiro 5/5 `[relatado pelo dono]`. Alarme do método C segue zerado. Próximo: a 3b.
 
