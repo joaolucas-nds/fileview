@@ -10,6 +10,17 @@
 
 ---
 
+## [0.1.17] — 2026-12-02
+### Adicionado
+- **Grade — padrões:** no ▾ de uma coluna de texto, a aba «Padrões» filtra palavra a palavra, sem acento e sem caixa: `aço` (a palavra inteira), `aço*` (começa), `*terra` (termina), `*metal*` (contém); vários termos têm de casar todos. Cada padrão anda inclui → exclui → neutro no clique (botão direito ao contrário); o neutro fica guardado sem filtrar. Padrão incluído soma com os valores incluídos (um OU outro).
+- **Grade — faixa:** no ▾ de uma coluna numérica, a aba «Faixa» tem ≥ e ≤, aplicados na hora; célula vazia não passa enquanto houver faixa; texto que não é número fica com a borda vermelha e não filtra.
+- **Chips** mostram padrões e faixa («valor: ≥ 10», «cidade: padrão alegr*», «sem *metal*»).
+
+### Modificado
+- **Número em formato pt-BR** (`10,5`, `1.234,56`, comum no CSV do Excel) passa a valer como número na faixa e na ordenação — antes `10,5` ordenava como texto e ficava antes de `7`.
+
+---
+
 ## [0.1.16] — 2026-12-01
 ### Corrigido
 - **CSV com `;` (Excel em pt-BR):** a primeira edição regravava o arquivo com `,` e punha aspas em `10,5`. Agora o separador do arquivo (`;`, `,`, tab) é mantido.

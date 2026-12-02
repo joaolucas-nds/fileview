@@ -5,7 +5,10 @@ import {
   getFacetedRowModel, getFacetedUniqueValues,
 } from '@tanstack/react-table'
 import { Trash2, Maximize2 } from 'lucide-react'
-import { fold, passes, isActive, cycle, setState, stateOf, valueLabel, compareText } from './grid/filter'
+import {
+  fold, passes, isActive, isEmpty, cycle, setState, stateOf, valueLabel, compareText,
+  addPattern, cyclePattern, removePattern, isValidPattern, parseNum, isNumericColumn, setRange,
+} from './grid/filter'
 
 /**
  * Grade de dados compartilhada (DEC-013; spec 261123, fase 2b). Usada pelo CSV
@@ -307,10 +310,11 @@ export default function DataGrid({
     else setSorting([])
   }
 
-  // Filtro de uma coluna: condicao vazia tira a coluna da lista (e o chip)
+  // Filtro de uma coluna: condicao VAZIA tira a coluna da lista. A inativa que
+  // guarda algo (padrao neutro, faixa com texto invalido) fica, sem chip (3b).
   const setColumnFilter = (col, cond) => setColumnFilters(prev => {
     const i = prev.findIndex(f => f.id === col)
-    if (!isActive(cond)) return prev.filter(f => f.id !== col)
+    if (isEmpty(cond)) return prev.filter(f => f.id !== col)
     if (i === -1) return [...prev, { id: col, value: cond }]
     const next = [...prev]
     next[i] = { id: col, value: cond }
@@ -333,6 +337,11 @@ export default function DataGrid({
   const hasAny = activeFilters.length > 0 || search !== ''
   const showBar = !searchControlled || hasAny
   const multiSort = sorting.length > 1
+  // Coluna do filtro aberto e numerica? (decide a aba «Faixa» ou «Padroes»)
+  const filterNumeric = useMemo(
+    () => (filterCol ? isNumericColumn(rows.map(r => toText(r[filterCol]))) : false),
+    [filterCol, rows], // eslint-disable-line react-hooks/exhaustive-deps
+  )
 
   return (
     <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
@@ -524,6 +533,7 @@ export default function DataGrid({
           key={filterCol}
           column={table.getColumn(filterCol)}
           anchor={thRefs.current[filterCol]}
+          numeric={filterNumeric}
           cond={condOf(filterCol)}
           onChange={cond => setColumnFilter(filterCol, cond)}
           onClose={closeFilter}
@@ -538,13 +548,16 @@ export default function DataGrid({
  * contagem de linhas que aparecem com os filtros das OUTRAS colunas, uma busca
  * sem acento e tres estados por valor. Aplica na hora (cada clique ja muda a
  * grade atras). A lista e CONGELADA na abertura — valores e ordem —, para nada
- * pular de lugar enquanto se clica.
+ * pular de lugar enquanto se clica. Fase 3b: aba «Padroes» (coluna de texto) ou
+ * «Faixa» (coluna numerica: ≥ e ≤).
  */
-function ColumnFilterPopover({ column, anchor, cond, onChange, onClose }) {
+function ColumnFilterPopover({ column, anchor, cond, numeric, onChange, onClose }) {
   const boxRef = useRef(null)
   const closeRef = useRef(onClose)
   closeRef.current = onClose
   const [query, setQuery] = useState('')
+  const [tab, setTab] = useState('values') // 'values' | 'patterns' | 'range'
+  const [draft, setDraft] = useState('') // padrao sendo digitado
   const counts = column.getFacetedUniqueValues()
   // Lista: os valores que aparecem com os filtros das outras colunas (o TanStack
   // ja deixa de fora o filtro desta), mais os que a condicao desta coluna cita.
@@ -587,13 +600,25 @@ function ColumnFilterPopover({ column, anchor, cond, onChange, onClose }) {
       }}>
       <div style={{ padding: '8px 10px 6px', borderBottom: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: '6px' }}>
         <span style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{column.id}</span>
-        <input autoFocus value={query} onChange={e => setQuery(e.target.value)}
-          placeholder="Buscar valor (sem acento)…" aria-label="Buscar valor"
-          style={{
-            padding: '4px 8px', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)',
-            fontSize: '12px', background: 'var(--bg)', color: 'var(--text)', outline: 'none',
-          }} />
+        <div role="tablist" style={{ display: 'flex', gap: '4px' }}>
+          {[['values', 'Valores'], numeric ? ['range', 'Faixa'] : ['patterns', 'Padrões']].map(([k, label]) => (
+            <button key={k} role="tab" data-tab={k} aria-selected={tab === k} onClick={() => setTab(k)}
+              style={{ ...barBtn, background: tab === k ? 'var(--gray-light)' : 'var(--surface)', fontWeight: tab === k ? 500 : 400 }}>
+              {label}
+            </button>
+          ))}
+        </div>
+        {tab === 'values' && (
+          <input autoFocus value={query} onChange={e => setQuery(e.target.value)}
+            placeholder="Buscar valor (sem acento)…" aria-label="Buscar valor"
+            style={fieldStyle} />
+        )}
       </div>
+      {tab === 'patterns' && (
+        <PatternsTab cond={cond} draft={draft} setDraft={setDraft} onChange={onChange} />
+      )}
+      {tab === 'range' && <RangeTab cond={cond} onChange={onChange} />}
+      {tab === 'values' && <>
       <div data-filter-list style={{ overflowY: 'auto', flex: 1, minHeight: 0, padding: '4px 0' }}>
         {shown.map(v => {
           const st = stateOf(cond, v)
@@ -630,8 +655,81 @@ function ColumnFilterPopover({ column, anchor, cond, onChange, onClose }) {
         <button onClick={() => onChange(setState(cond, shown, 'exclude'))} style={barBtn}>Excluir os mostrados</button>
         <button onClick={() => onChange(null)} style={barBtn}>Limpar a coluna</button>
       </div>
+      </>}
     </div>,
     document.body,
+  )
+}
+
+/**
+ * Aba «Padroes» (fase 3b): palavra a palavra, sem acento e sem caixa. Enter (ou
+ * «Adicionar») inclui o padrao; cada um anda inclui → exclui → neutro no clique
+ * (botao direito para tras); o neutro fica guardado sem filtrar; ✕ tira.
+ */
+function PatternsTab({ cond, draft, setDraft, onChange }) {
+  const pats = cond?.patterns || []
+  const add = () => { if (isValidPattern(draft)) { onChange(addPattern(cond, draft)); setDraft('') } }
+  const mark = { include: '+', exclude: '−', neutral: '' }
+  return (
+    <div data-patterns style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '8px 10px', overflowY: 'auto', minHeight: 0 }}>
+      <div style={{ display: 'flex', gap: '4px' }}>
+        <input autoFocus value={draft} onChange={e => setDraft(e.target.value)}
+          onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); add() } }}
+          placeholder="aço · aço* · *terra · *metal*" aria-label="Novo padrão" style={{ ...fieldStyle, flex: 1, minWidth: 0 }} />
+        <button onClick={add} disabled={!isValidPattern(draft)} style={barBtn}>Adicionar</button>
+      </div>
+      {pats.map(p => (
+        <div key={p.text} style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+          <button data-pattern={p.text} data-state={p.state}
+            onClick={() => onChange(cyclePattern(cond, p.text, 1))}
+            onContextMenu={e => { e.preventDefault(); onChange(cyclePattern(cond, p.text, -1)) }}
+            title="Clique: inclui → exclui → neutro · botão direito: ao contrário"
+            style={{
+              flex: 1, display: 'flex', gap: '6px', textAlign: 'left', padding: '3px 8px', border: 'none',
+              borderRadius: 'var(--radius-sm)', cursor: 'pointer', font: 'inherit', color: 'inherit',
+              background: p.state === 'include' ? 'var(--green-light)' : p.state === 'exclude' ? 'var(--red-light)' : 'var(--gray-light)',
+            }}>
+            <span style={{ width: '10px', fontWeight: 600 }}>{mark[p.state]}</span>
+            <span style={{ fontFamily: 'var(--font-mono)', textDecoration: p.state === 'exclude' ? 'line-through' : 'none', opacity: p.state === 'neutral' ? 0.6 : 1 }}>{p.text}</span>
+          </button>
+          <button onClick={() => onChange(removePattern(cond, p.text))} aria-label={`Tirar o padrão ${p.text}`} title="Tirar este padrão"
+            style={{ border: 'none', background: 'transparent', cursor: 'pointer', color: 'var(--text-muted)', padding: '2px 6px' }}>✕</button>
+        </div>
+      ))}
+      <div style={{ color: 'var(--text-faint)', fontSize: '11px', lineHeight: 1.5 }}>
+        Palavra a palavra, sem acento e sem caixa: <b>aço</b> = a palavra inteira · <b>aço*</b> começa · <b>*terra</b> termina · <b>*metal*</b> contém. Vários termos: todos têm de casar. Neutro fica guardado sem filtrar.
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Aba «Faixa» (fase 3b, coluna numerica): ≥ e ≤ aplicam na hora. Texto que nao
+ * e numero fica no campo com a borda vermelha e nao filtra. Celula vazia nao
+ * passa enquanto houver faixa.
+ */
+function RangeTab({ cond, onChange }) {
+  const field = (side, label) => {
+    const v = cond?.[side] ?? ''
+    const bad = String(v).trim() !== '' && parseNum(v) == null
+    return (
+      <label style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+        <span style={{ width: '14px', fontWeight: 500 }}>{label}</span>
+        <input value={v} data-range={side} onChange={e => onChange(setRange(cond, side, e.target.value))}
+          aria-label={side === 'min' ? 'Maior ou igual a' : 'Menor ou igual a'} aria-invalid={bad || undefined}
+          title={bad ? 'Não é um número' : undefined} inputMode="decimal"
+          style={{ ...fieldStyle, flex: 1, minWidth: 0, borderColor: bad ? 'var(--red)' : 'var(--border)' }} />
+      </label>
+    )
+  }
+  return (
+    <div data-range-tab style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '8px 10px' }}>
+      {field('min', '≥')}
+      {field('max', '≤')}
+      <div style={{ color: 'var(--text-faint)', fontSize: '11px', lineHeight: 1.5 }}>
+        Aceita 10.5, 10,5 e 1.234,56. Célula vazia não passa enquanto houver faixa.
+      </div>
+    </div>
   )
 }
 
@@ -655,12 +753,17 @@ function Chip({ label, onOpen, onRemove }) {
   )
 }
 
-/** Texto do chip: «é Recife, Natal · não é Belém» (ate 3 valores por lista). */
+/** Texto do chip: «é Recife, Natal · não é Belém · padrão aço* · sem *metal* · ≥ 10» (ate 3 por lista). */
 function describeCond(cond) {
   const list = (vs) => vs.slice(0, 3).map(valueLabel).join(', ') + (vs.length > 3 ? ` +${vs.length - 3}` : '')
+  const pats = (state) => (cond.patterns || []).filter(p => p.state === state).map(p => p.text)
   const parts = []
   if (cond.include.length) parts.push(`é ${list(cond.include)}`)
   if (cond.exclude.length) parts.push(`não é ${list(cond.exclude)}`)
+  if (pats('include').length) parts.push(`padrão ${list(pats('include'))}`)
+  if (pats('exclude').length) parts.push(`sem ${list(pats('exclude'))}`)
+  if (parseNum(cond.min) != null) parts.push(`≥ ${String(cond.min).trim()}`)
+  if (parseNum(cond.max) != null) parts.push(`≤ ${String(cond.max).trim()}`)
   return parts.join(' · ')
 }
 
@@ -713,4 +816,8 @@ const barBtn = {
   fontSize: '11px', padding: '3px 8px', borderRadius: 'var(--radius-sm)',
   border: '1px solid var(--border)', background: 'var(--surface)',
   color: 'var(--text)', cursor: 'pointer',
+}
+const fieldStyle = {
+  padding: '4px 8px', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)',
+  fontSize: '12px', background: 'var(--bg)', color: 'var(--text)', outline: 'none',
 }

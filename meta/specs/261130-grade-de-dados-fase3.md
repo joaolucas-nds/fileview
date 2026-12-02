@@ -1,7 +1,7 @@
 # SPEC — Fase 3 da grade de dados: filtro por coluna com facetas e chips + ordenação em níveis
 
 > **Origem:** DEC-013 (fase 3) e `meta/analises/261117-ANALISE-ux-tabelas-e-json.md` (M1, M2, M3, M4, M8). ROADMAP, linha «Fase 3».
-> **Status:** DECIDIDA (2026-11-30) — o dono escolheu as quatro recomendações (D1–D4, DEC-015). Próximo: WO da 3a (`wo0014` — o 0013 ficou com o registro de 2026-12-01), depois a da 3b.
+> **Status:** IMPLEMENTADA — 3a na 0.1.14 (`wo0014`, conferida pelo dono em 2026-12-01); 3b na 0.1.17 (`wo0018`, 2026-12-02). Decidida em 2026-11-30 (D1–D4, DEC-015).
 > **Vale para:** o `DataGrid` — logo, CSV e arrays de objetos do JSON de uma vez (uma grade só, um motor de filtro só).
 > **Referência lida em 2026-11-30:** Mapoteca `src/lib/filter/spec.ts` (motor único `evaluate`, condições `set`/`pattern`/`range`, `fold`), `src/lib/components/ColumnFilter.svelte` (menu e filtro da coluna, três estados, contagem com os filtros das OUTRAS colunas, aplica na hora), `src/lib/components/DataTable.svelte` (chips por coluna, Shift+clique soma nível, ↑¹ ↓²).
 
