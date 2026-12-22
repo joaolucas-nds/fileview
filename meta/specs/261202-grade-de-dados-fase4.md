@@ -1,7 +1,7 @@
 # SPEC — Fase 4 da grade de dados: agrupar em níveis com totais
 
 > **Origem:** DEC-013 (fase 4) e `meta/analises/261117-ANALISE-ux-tabelas-e-json.md` (M5 — agrupar; e a pergunta da linha «Escopo» sobre onde guardar a configuração). ROADMAP, linha «Fase 4».
-> **Status:** DECIDIDA (2026-12-22) — o dono escolheu as cinco recomendações (D1 a, D2 a, D3 a, D4 a, D5 a; DEC-017). Próximo: a WO (`wo0020`).
+> **Status:** IMPLEMENTADA (2026-12-22, 0.1.18, `wo0020`; falta a conferência na tela) — o dono escolheu as cinco recomendações (D1 a, D2 a, D3 a, D4 a, D5 a; DEC-017). Motor: lista própria, por medição; teto de 500 mantido.
 > **Vale para:** o `DataGrid` — CSV e arrays de objetos do JSON de uma vez.
 > **Referência lida em 2026-12-02:** Mapoteca `src/lib/views/grouping.ts` (agrupar puro: lista plana de grupo/linha, até 3 níveis, grupos por valor ou por tamanho, recolhidos por chave), `src/lib/components/GroupSortBar.svelte` (linha fixa «Agrupar · Ordenar» com uma pílula por nível; «Só totais») e `DataTable.svelte` (linha de grupo da mesma altura das outras; clique recolhe/expande, Alt+clique faz o nível inteiro; «agrupar por esta» no menu da coluna; até 3 níveis).
 

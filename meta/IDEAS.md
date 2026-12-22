@@ -15,6 +15,14 @@ A tabela atual funciona mas não é fluida como planilha real. Melhorias desejad
 
 ---
 
+### 2026-12-22 — Markdown: praticidades dos outros visualizadores
+Pedido do dono (nota `261222-1118.txt`): além do botão de copiar no bloco de código (no backlog), «pesquisar e identificar outras praticidades e funcionalidades visíveis em visualizadores de .md». Pesquisado em 2026-12-22 (extensões Markdown Viewer, Arto, GitHub). Ordem `[proposta pelo assistente]`, do mais barato e útil ao mais caro:
+1. **Nome da linguagem e cores no bloco de código** — o `lowlight` já está no projeto (editor).
+2. **Sumário lateral** com a seção atual destacada, e **âncoras nos títulos** — hoje um link interno `#secao` não leva a lugar nenhum, porque o `marked` não põe id nos títulos.
+3. **Avisos do GitHub** (`> [!NOTE]`, `[!WARNING]`) e **copiar tabela**.
+4. **Lembrar a rolagem** (já é ideia própria, abaixo) e **imagem ampliada no clique**.
+5. **Mermaid** e **fórmulas (KaTeX)** — bibliotecas pesadas; só carregando sob demanda, se o dono usar.
+
 ## 🤖 Ideias Ativas — Assistente
 
 ### 2026-11-17 — Tabelas: grade compartilhada (CSV + arrays do JSON), filtro por coluna, agrupar e vista de cards
@@ -43,6 +51,12 @@ Ficaram na análise, sem dono; listados aqui para não sumirem (conferidos em ab
 
 ### 2026-12-22 — Grade: Ctrl+C na célula selecionada
 `[proposto pelo assistente em 2026-12-01]` Copiar o valor da célula. Primeiro degrau barato de «planilha» (a ideia do dono, de 2026-06, de copiar e colar bloco), sem depender de seleção múltipla.
+
+### 2026-12-22 — Número com ponto de milhar e sem vírgula (`1.234`) em coluna pt-BR
+`[proposto pelo assistente]` O `parseNum` lê `1.234` como 1,234 (o formato JS vence). Na ordem e na faixa isso passa despercebido; na SOMA da fase 4 o total sai errado sem aviso, se um CSV misturar `1.234` com `10,5`. Conserto possível: decidir o formato pela coluna inteira (há vírgula decimal nela → ponto é milhar), no mesmo motor, valendo para ordem, faixa e total. Sem caso real visto.
+
+### 2026-12-22 — Desempenho da grade com 50 mil linhas
+`[proposto pelo assistente]` Todas as linhas vão para o DOM: no Chrome do ambiente do chat, só selecionar uma célula com 50 mil linhas levou cerca de 1,5 s, já na 0.1.17 `[medido pelo chat em 2026-12-22; máquina fraca, sem comparação com o PC do dono]`. Se incomodar no uso real, virtualizar as linhas.
 
 ### 2026-11-11 — Ctrl+roda como zoom do conteúdo (MD, JSON, CSV, texto)
 O Chrome entrega Ctrl+roda à página primeiro: um listener de `wheel` com `{passive: false}` que chama `preventDefault()` quando `ctrlKey` é verdadeiro troca o zoom da página pelo zoom do FileView (é o que Google Maps e Canva fazem; a pinça do touchpad chega como o mesmo evento). Aplicaria um tamanho de fonte por aba nos viewers de texto. O PDF já tem isso de graça desde a 0.1.8 (DEC-012).

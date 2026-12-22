@@ -10,6 +10,22 @@
 
 ---
 
+## [0.1.18] — 2026-12-22
+### Adicionado
+- **Grade (CSV e JSON) — agrupar:** a linha «Agrupar:», sempre à vista acima da tabela, agrupa por até 3 colunas; dá para fazer o mesmo no ▾ da coluna («Agrupar por esta coluna»). Cada grupo é uma linha com o valor e a contagem; clique recolhe ou abre, Alt+clique faz o nível inteiro, e há «Recolher tudo» e «Expandir tudo». Clique na pílula troca a coluna ou a ordem dos grupos (crescente, decrescente, mais linhas primeiro).
+- **Totais:** no ▾ de uma coluna numérica, soma, média, mínimo ou máximo — na linha de cada grupo e na linha «Total geral», presa no pé da tabela. O número sai no formato da coluna (`43,25`). Texto numa coluna com total fica de fora e o total ganha um `*`.
+- **«Só totais»:** esconde as linhas de dados e deixa o resumo.
+
+### Modificado
+- **Editar a coluna agrupada** leva a linha para o grupo novo, que abre, e a seleção vai junto.
+- **CSV:** a barra de filtros fica sempre visível (antes só aparecia com filtro ligado).
+- Agrupamento, recolhidos e totais ficam guardados por arquivo aberto, como os filtros.
+
+### Corrigido
+- **Teclado com a célula selecionada fora da tela** (escondida por um filtro): Delete apagava e digitar editava uma célula que não se via. Agora a tecla não faz nada nela.
+
+---
+
 ## [0.1.17] — 2026-12-02
 ### Adicionado
 - **Grade — padrões:** no ▾ de uma coluna de texto, a aba «Padrões» filtra palavra a palavra, sem acento e sem caixa: `aço` (a palavra inteira), `aço*` (começa), `*terra` (termina), `*metal*` (contém); vários termos têm de casar todos. Cada padrão anda inclui → exclui → neutro no clique (botão direito ao contrário); o neutro fica guardado sem filtrar. Padrão incluído soma com os valores incluídos (um OU outro).

@@ -40,7 +40,7 @@
 - [x] Fase 1 — segurança: confirmar ao fechar com alteração, lixeira + Desfazer no CSV, «+ Linha» com filtro, 3º clique tira a ordem, formato do arquivo preservado (wo0006) — 0.1.10, conferida 7/7.
 - [x] Fase 2 — base: `DataGrid` sobre TanStack Table v8, largura de coluna estável, célula selecionada com teclado, desfazer por arquivo — 2a 0.1.11 e 2b 0.1.12 conferidas; 2c (`ArrayTable` no `DataGrid`) 0.1.13 conferida 10/10 em 2026-11-30.
 - [x] Fase 3 — filtro por coluna com facetas e chips; ordenação em níveis (Shift+clique) — DEC-015; 3a 0.1.14 e 3b 0.1.17, conferidas pelo dono em 2026-12-01 e 2026-12-02.
-- [ ] Fase 4 — agrupar (até 3 níveis) com totais — spec decidida em 2026-12-22 (DEC-017).
+- [ ] Fase 4 — agrupar (até 3 níveis) com totais — DEC-017; 0.1.18 escrita em 2026-12-22 (wo0020), falta a conferência na tela pelo dono.
 - [ ] Fase 5 — vista de cards para arrays de objetos do JSON
 
 ---

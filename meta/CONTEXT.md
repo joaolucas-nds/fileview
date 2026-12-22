@@ -25,7 +25,7 @@ O projeto nasceu de uma análise de viabilidade (2026-05, ver HISTORY.md seção
 | Renderização MD (view-only) | `marked` | ^13.0.3 | GFM ativado |
 | PDF | visualizador nativo do navegador (`<iframe>` com a Blob URL) | — | Desde 0.1.8 (DEC-012): zoom, busca, seleção de texto e impressão vêm do navegador. Até 0.1.7 era `pdfjs-dist` desenhando em canvas. Só leitura, DEC-004 |
 | CSV | `papaparse` | ^5.4.1 | Parser mais robusto do JS, zero dependências |
-| Tabela (lógica) | `@tanstack/react-table` | 8.21.3 | Headless: ordenar (em níveis), filtrar e facetas (desde 0.1.14; agrupar na fase 4); o visual é nosso — DEC-013 |
+| Tabela (lógica) | `@tanstack/react-table` | 8.21.3 | Headless: ordenar (em níveis), filtrar e facetas (desde 0.1.14); agrupar é nosso, `grid/group.js`; o visual é nosso — DEC-013 |
 | Syntax highlight | `lowlight` | (via Tiptap) | Dentro dos code blocks do editor MD |
 | Ícones | `lucide-react` | ^0.462.0 **fixado** | Versões novas renomeiam ícones — armadilha #4 |
 | Fontes | Outfit (UI) + Space Mono (código) | via Google Fonts | — |
@@ -34,7 +34,7 @@ O projeto nasceu de uma análise de viabilidade (2026-05, ver HISTORY.md seção
 `devDependencies`: `@vitejs/plugin-react` ^4.3.1, `vite` ^5.4.10.
 
 ## Build e validação (a rede deste projeto)
-- **Rede automática:** `npm run build` (Vite) — devolve código de saída; é a única. **Suíte de testes no repositório: nenhuma ainda.** O chat tem uma bateria jsdom fora do Git, em `../testes-jsdom-chat/` (`preparar.sh` monta, `rodar.sh` roda; 162 verificações em 2026-12-22).
+- **Rede automática:** `npm run build` (Vite) — devolve código de saída; é a única. **Suíte de testes no repositório: nenhuma ainda.** O chat tem uma bateria jsdom fora do Git, em `../testes-jsdom-chat/` (`preparar.sh` monta, `rodar.sh` roda; 237 verificações em 2026-12-22, com a fase 4).
 - **Linha de base:** nenhuma.
 - **Na tela, pelo dono:** o roteiro que o chat entrega junto de cada WO de código — cada item diz o que se vê quando está certo. Arquivos de teste prontos em `../261112-roteiro-teste/` (fora do repo).
 - **O que o ambiente do chat não roda:** a interface (navegador) e o `npm run build` do repo (o `node_modules` é do Windows). No lugar: o chat simula a WO numa cópia a partir do texto dela, confere a sintaxe JSX com um esbuild instalado na VM e roda a lógica pura em node; o build de verdade é do Code.
@@ -95,6 +95,9 @@ fileview/
     │   ├── Sidebar.jsx                  # lista de arquivos abertos, botão abrir, drop hint lateral, indicador dirty
     │   ├── DataGrid.jsx                  # grade compartilhada (TanStack Table v8): ordenar, filtrar, seleção por teclado, edição por cima da célula
     │   ├── grid/
+    │   │   ├── group.js                  # motor de agrupar (fase 4): árvore de grupos, totais e formato do total — sem DOM
+    │   │   ├── GroupBar.jsx              # linha «Agrupar:» (pílulas, «+», Só totais, Recolher/Expandir tudo)
+    │   │   ├── ui.js                     # peças que os painéis da grade dividem (posição, moldura, fechar ao clicar fora)
     │   │   └── filter.js                 # motor ÚNICO de filtro da grade: fold (sem acento), valores, padrões palavra a palavra, faixa (`parseNum`, aceita pt-BR) — DEC-015
     │   ├── DropZone.jsx                  # tela de boas-vindas quando nenhum arquivo está aberto (drag-and-drop + click)
     │   └── ViewerRouter.jsx               # decide viewer/editor por `ext` + `mode`, via React.lazy + Suspense
@@ -123,7 +126,7 @@ fileview/
   - `size` — `file.size` em bytes, só para exibição (`fmt()` na Sidebar formata como B/KB/MB).
 - `activeId` — string do `id` do arquivo atualmente em foco (ou `null` se nenhum arquivo aberto).
 - `modes` — objeto `Record<id, 'preview'|'edit'|'source'|'view'|'form'>`. Um modo por arquivo, independente — trocar de arquivo preserva o modo de cada um (DEC-006).
-- `gridStateRef` — ref (não estado) com a ordem, os filtros e a busca de cada grade, por arquivo aberto (D3, DEC-015, desde 0.1.14). Chave = `${id}|csv` no CSV e `${id}|<caminho da seção em JSON>` no JSON. Exposto por `getGridState(chave)` (a grade lê só ao montar — ela remonta a cada aba, FIX-003) e `saveGridState(chave, parcial)` (mescla). `closeFile` apaga as chaves do arquivo; recarregar a página perde tudo (fora de escopo na spec 261130).
+- `gridStateRef` — ref (não estado) com a ordem, os filtros, a busca e o agrupamento de cada grade, por arquivo aberto (D3, DEC-015, desde 0.1.14). Chave = `${id}|csv` no CSV e `${id}|<caminho da seção em JSON>` no JSON. Exposto por `getGridState(chave)` (a grade lê só ao montar — ela remonta a cada aba, FIX-003) e `saveGridState(chave, parcial)` (mescla). `closeFile` apaga as chaves do arquivo; recarregar a página perde tudo (fora de escopo na spec 261130).
 
 **Funções expostas via Context (todas memoizadas com `useCallback`):**
 - `openFile(file: File)` — assíncrona. Detecta duplicata por `name` (se já aberto, só troca `activeId`, não duplica). Para `.pdf`: `file.arrayBuffer()` → `new Blob([buf], {type:'application/pdf'})` → `URL.createObjectURL(blob)` vira `content`. Para tudo mais: `file.text()`. Cria o objeto, adiciona a `files`, seta `activeId`, e define o modo inicial em `modes` (`'preview'` se `.md`, senão `'view'`).
@@ -190,6 +193,12 @@ Transforma o JSON num formulário visual. Pipeline:
 - **Linha «à vista» (D2):** a linha gravada (`commit`) ou criada pelo «+ Linha» (`editRequest`) entra em `pins` e passa em todos os filtros até o filtro ou a busca mudar — ou até o nº de linhas mudar (excluir, desfazer: a identidade é o índice). Fora do filtro, o nº da linha ganha um ponto âmbar. A busca vai ao TanStack como objeto `{ q, pins }`, sempre «ligada», para que trocar `pins` refaça o filtro.
 - **Estado guardado (D3):** a grade recebe `initialState` (lido só na montagem) e devolve `onStateChange({ sorting, columnFilters[, search] })`. A busca é controlada por quem usa a grade (props `search` + `onSearchChange`, o CSV) ou é da própria grade (o JSON).
 - **Teclado da 3a:** Alt+↓ abre o filtro da coluna da célula selecionada; Esc fecha e devolve o foco à grade. Ctrl+Z/Ctrl+Y continuam fora da grade.
+- **Agrupar (fase 4, desde 0.1.18, DEC-017):** motor próprio em `grid/group.js`, sobre as linhas já filtradas e ordenadas pelo TanStack, em duas etapas: `buildTree` (lê as linhas) e `flatten` (lista plana `{kind:'group'|'row'}`; recolher só refaz esta). O `getGroupedRowModel` do TanStack foi medido e descartado: 94 ms × 10 ms em 1 nível, cerca de 1 s × 50 ms em 2 níveis, com 50 mil linhas `[medido pelo chat em 2026-12-22, contêiner, sem DOM]`. Chave do grupo = `JSON.stringify` do caminho `[[coluna, valor], ...]`.
+- **`visible` × `items` × `visibleIds`:** `visible` = o que passa no filtro (contagem, totais); `items` = o que vai para a tela; `visibleIds` = só as linhas de dados na tela — o teclado anda por ela e assim pula grupos. Tecla com a célula selecionada fora de `visibleIds` não age nela.
+- **Editar a coluna agrupada (D3):** `commit` anota a linha em `movedRef`; quando `rows` muda, `reveal` abre o caminho até ela. O destino só se conhece com o valor gravado, porque o JSON converte o tipo. Enter fica na célula; Tab segue na mesma linha. «+ Linha» também passa pelo `reveal` e sai do «Só totais».
+- **Linha «à vista» com grupo:** entra na contagem e no total do grupo dela, como já entra no «N / total».
+- **Totais:** `parseNum` do motor de filtro; vazio não conta; texto conta à parte e marca `*`. `numberStyle`/`formatTotal` seguem a coluna (vírgula, milhar, casas; média com pelo menos 2). A coluna com total alarga ao ESCOLHER o total, para o maior caber; editar e filtrar não mexem nela (FIX-005). Limite herdado do `parseNum`: `1.234` sem vírgula soma como 1,234.
+- **Teto de 500 valores (`MAX_GROUP_VALUES`):** coluna acima dele não agrupa; se um filtro sai e a coluna agrupada passa do teto, o nível fica desligado (pílula riscada) até voltar a caber.
 - **Sem virtualização ainda:** todas as linhas visíveis vão para o DOM. 50 mil linhas (`../261112-roteiro-teste/teste-50k.csv`) abrem em poucos segundos e rolam sem travar `[relatado pelo dono, 0.1.12]`. Motor da 3a com 50 mil linhas, sem DOM: faceta do `id` 92 ms, filtro 25 ms, busca + filtro 149 ms `[medido pelo chat em 2026-12-01, contêiner]`.
 
 ## Como o MarkdownEditor funciona
@@ -243,7 +252,7 @@ O ASU (patches `.yaml`) foi usado de 2026-06-27 a 2026-11-07 e está desligado; 
 - `src/editors/MarkdownEditor.jsx` — configuração Tiptap; `StarterKit.configure({ codeBlock: false })` obrigatório.
 - `src/App.css` — todas as CSS vars e classes `.md-output`/`.tiptap-editor`; mudança reflete em tudo.
 - `src/viewers/JsonViewer.jsx` — Árvore + FormView (Cards/Tabs/Painel) + `ArrayTable` (no `DataGrid` desde 0.1.13) + edição inline do Field e do `RowDetailModal`. `parseSections`/`SectionContent` compartilhados pelos 3 layouts; `handleUpdate` (no componente principal) é a mesma função para TODOS os pontos de edição, com o caminho em LISTA de chaves (FIX-004) e o índice ORIGINAL do array (FIX-002). `serializeLike` regrava no formato do arquivo (DEC-013).
-- `src/components/DataGrid.jsx` — grade compartilhada (DEC-013). A edição volta pelo índice ORIGINAL da linha (FIX-002); a largura das colunas é fixa depois da abertura (FIX-005); Ctrl+Z não é tratado aqui (é do arquivo). Mexer aqui afeta o CSV e o JSON (rode os dois roteiros). Props opcionais que o JSON usa: `toText`, `renderCell`, `canEditCell`, `onOpenRow`, `maxHeight`; `onCommit` pode recusar com `{ ok: false, error }`. Desde 0.1.14: `search`/`onSearchChange` (busca controlada, o CSV), `initialState`/`onStateChange` (estado por arquivo, D3); o filtro passa SEMPRE pelo motor `src/components/grid/filter.js` — filtro novo (3b) entra lá, nunca num segundo motor (M8).
+- `src/components/DataGrid.jsx` — grade compartilhada (DEC-013). A edição volta pelo índice ORIGINAL da linha (FIX-002); a largura das colunas é fixa depois da abertura (FIX-005); Ctrl+Z não é tratado aqui (é do arquivo). Mexer aqui afeta o CSV e o JSON (rode os dois roteiros). Props opcionais que o JSON usa: `toText`, `renderCell`, `canEditCell`, `onOpenRow`, `maxHeight`; `onCommit` pode recusar com `{ ok: false, error }`. Desde 0.1.14: `search`/`onSearchChange` (busca controlada, o CSV), `initialState`/`onStateChange` (estado por arquivo, D3); o filtro passa SEMPRE pelo motor `src/components/grid/filter.js` — filtro novo (3b) entra lá, nunca num segundo motor (M8). Agrupar e totais moram em `src/components/grid/group.js`, sem DOM.
 - `src/viewers/CsvViewer.jsx` — `serialize` preserva o formato do arquivo (DEC-013); `commitValue` grava no `data` cru pelo índice original.
 - `vite.config.js` — `base: './'` obrigatório para GitHub Pages; não remover.
 - `.github/workflows/deploy.yml` — pipeline de deploy automático; node-version 24; não remover. Push na `main` = produção.

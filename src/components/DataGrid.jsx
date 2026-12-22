@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect, useRef } from 'react'
+import { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import { createPortal } from 'react-dom'
 import {
   useReactTable, getCoreRowModel, getSortedRowModel, getFilteredRowModel,
@@ -9,6 +9,12 @@ import {
   fold, passes, isActive, isEmpty, cycle, setState, stateOf, valueLabel, compareText,
   addPattern, cyclePattern, removePattern, isValidPattern, parseNum, isNumericColumn, setRange,
 } from './grid/filter'
+import {
+  MAX_GROUP_LEVELS, MAX_GROUP_VALUES, hasTooManyValues, buildTree, flatten, allKeys, keysOf, keepCollapsed,
+  aggregate, totalValue, numberStyle, formatTotal,
+} from './grid/group'
+import GroupBar from './grid/GroupBar'
+import { barBtn, placePopover, popoverStyle, useOutsideClose } from './grid/ui'
 
 /**
  * Grade de dados compartilhada (DEC-013; spec 261123, fase 2b). Usada pelo CSV
@@ -16,6 +22,7 @@ import {
  * TanStack Table v8 (headless); o visual e o teclado sao nossos. Fase 3a
  * (spec 261130, DEC-015): filtro por valores no ▾ do cabecalho, chips, busca
  * sem acento, ordenacao em niveis (Shift+clique) e linha editada «a vista».
+ * Fase 4 (spec 261202, DEC-017): agrupar em ate 3 niveis, com totais por coluna.
  *
  * Identidade da linha = indice dela em `rows` (o dado ORIGINAL, na ordem do
  * arquivo). Toda edicao e devolvida por esse indice, nunca pela posicao
@@ -41,10 +48,10 @@ import {
  * @param {(rowIdx:number) => void} [onDeleteRow]   sem ela, nao ha coluna da lixeira
  * @param {{rowIdx:number, col:string, nonce:number}} [editRequest]  abre a edicao de fora (ex.: «+ Linha»)
  * @param {(visible:number) => void} [onVisibleCountChange]
- * @param {{sorting?:object[], columnFilters?:object[], search?:string}} [initialState]
+ * @param {{sorting?:object[], columnFilters?:object[], search?:string, grouping?:object}} [initialState]
  *        estado guardado do arquivo aberto (D3); lido so na montagem
- * @param {(state:object) => void} [onStateChange]  recebe ordem e filtros (e a
- *        busca, quando ela e da grade) a cada mudanca, para guardar fora (D3)
+ * @param {(state:object) => void} [onStateChange]  recebe ordem, filtros e
+ *        grupos (e a busca, quando ela e da grade) a cada mudanca, para guardar fora (D3)
  */
 export default function DataGrid({
   columns, rows, search: searchProp, onSearchChange, onCommit, onDeleteRow, editRequest, onVisibleCountChange,
@@ -55,6 +62,10 @@ export default function DataGrid({
   // Coluna que nao existe mais no arquivo e descartada.
   const [sorting, setSorting] = useState(() => keepKnown(initialState?.sorting, columns))
   const [columnFilters, setColumnFilters] = useState(() => keepKnown(initialState?.columnFilters, columns))
+  // Agrupamento (fase 4): niveis, totais por coluna, grupos recolhidos (chaves)
+  // e «So totais» — guardado junto da ordem e dos filtros (DEC-017, D5)
+  const [grouping, setGrouping] = useState(() => initGrouping(initialState?.grouping, columns))
+  const { levels, totals, collapsed, onlyTotals } = grouping
   const searchControlled = searchProp !== undefined
   const [ownSearch, setOwnSearch] = useState(() => initialState?.search ?? '')
   const search = searchControlled ? searchProp : ownSearch
@@ -67,6 +78,7 @@ export default function DataGrid({
   const [editVal, setEditVal] = useState('')
   const [editErr, setEditErr] = useState(null) // motivo recusado pelo onCommit
   const [filterCol, setFilterCol] = useState(null) // coluna com o filtro aberto
+  const [revealed, setRevealed] = useState(0) // sobe quando uma linha muda de grupo: traz a selecao para a tela
   const wrapRef = useRef(null)
   const thRefs = useRef({})
 
@@ -82,6 +94,8 @@ export default function DataGrid({
   // linhas), com piso e teto; depois fica fixa: editar, filtrar e ordenar nao
   // mexem na geometria (spec 261123 — a causa do FIX-005 era a largura seguir
   // o conteudo). O ViewerRouter remonta a grade a cada arquivo (FIX-003).
+  // Coluna do numero mais larga quando ele tambem e o botao do registro
+  const numWidth = onOpenRow ? 60 : 44
   const widthKey = columns.join('\u0000')
   const widths = useMemo(() => {
     const sample = rows.slice(0, 200)
@@ -131,16 +145,29 @@ export default function DataGrid({
     getColumnCanGlobalFilter: () => true,
   })
 
+  // `visible` = as linhas que passam no filtro (contagem, totais, grupos);
+  // `items` = o que vai para a tela, com as linhas de grupo; `visibleIds` = so
+  // as linhas de dados na tela, na ordem dela — por onde o teclado anda.
   const visible = table.getRowModel().rows
-  const visibleIds = visible.map(r => r.id)
+  // Nivel cuja coluna passou do teto de valores (um filtro saiu) fica desligado
+  // ate voltar a caber, sem sair da barra: 50 mil grupos de 1 linha nao ajudam.
+  const suspended = useMemo(
+    () => levels.filter(l => hasTooManyValues(visible, l.id, getText)).map(l => l.id), [visible, levels])
+  const activeLevels = useMemo(() => levels.filter(l => !suspended.includes(l.id)), [levels, suspended])
+  const tree = useMemo(() => buildTree(visible, activeLevels, getText, totals), [visible, activeLevels, totals])
+  const items = useMemo(() => (activeLevels.length
+    ? flatten(tree, new Set(collapsed), onlyTotals)
+    : visible.map(row => ({ kind: 'row', row }))), [tree, activeLevels, visible, collapsed, onlyTotals])
+  const visibleIds = useMemo(() => items.filter(i => i.kind === 'row').map(i => i.row.id), [items])
   const activeFilters = columnFilters.filter(f => isActive(f.value))
 
   useEffect(() => { onVisibleCountChange?.(visible.length) }, [visible.length, onVisibleCountChange])
 
   // Guarda ordem, filtros (e a busca, quando e da grade) do arquivo aberto (D3)
   useEffect(() => {
-    onStateChange?.(searchControlled ? { sorting, columnFilters } : { sorting, columnFilters, search: ownSearch })
-  }, [sorting, columnFilters, ownSearch]) // eslint-disable-line react-hooks/exhaustive-deps
+    const state = { sorting, columnFilters, grouping }
+    onStateChange?.(searchControlled ? state : { ...state, search: ownSearch })
+  }, [sorting, columnFilters, ownSearch, grouping]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Filtro ou busca mudou → as linhas a vista saem (D2). Linha a mais ou a
   // menos (excluir, desfazer) tambem: a identidade e o indice, que mudou.
@@ -159,14 +186,34 @@ export default function DataGrid({
     setEditing(cell)
     setEditVal('')
     setEditErr(null)
+    // Com grupos, a linha nova cai em «(vazio)»: abre o caminho ate ela
+    reveal(cell.rowId)
   }, [editRequest?.nonce]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Abre os grupos que contem a linha (e sai do «So totais», que a esconderia)
+  const reveal = (rowId) => {
+    const row = rows[Number(rowId)]
+    if (!row || !levels.length) return
+    const keys = keysOf(col => toText(row[col]), activeLevels)
+    setGrouping(g => ({ ...g, onlyTotals: false, collapsed: g.collapsed.filter(k => !keys.includes(k)) }))
+    setRevealed(n => n + 1)
+  }
+  // Editar uma coluna de agrupamento muda a linha de grupo (DEC-017, D3). O
+  // destino so se conhece com o valor ja gravado (o JSON converte o tipo), por
+  // isso `commit` deixa o pedido aqui e ele e atendido quando `rows` muda.
+  const movedRef = useRef(null)
+  useEffect(() => {
+    if (movedRef.current == null) return
+    reveal(movedRef.current)
+    movedRef.current = null
+  }, [rows]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // A celula selecionada fica sempre a vista (setas levam para fora da tela)
   useEffect(() => {
     if (!selected || !wrapRef.current) return
     const el = wrapRef.current.querySelector(`[data-cell="${cssEscape(selected.rowId + '|' + selected.col)}"]`)
     el?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
-  }, [selected])
+  }, [selected, revealed])
 
   const rawOf = (rowId, col) => rows[Number(rowId)]?.[col]
   const valueOf = (rowId, col) => toText(rawOf(rowId, col))
@@ -190,13 +237,18 @@ export default function DataGrid({
   // quando o onCommit recusou o valor: quem chamou deixa o campo aberto.
   // Gravou → a linha fica a vista, mesmo que deixe de passar no filtro (D2).
   const commit = (cell, value) => {
+    movedRef.current = null
     if (value === valueOf(cell.rowId, cell.col)) return true
     const r = onCommit(Number(cell.rowId), cell.col, value)
     if (r && r.ok === false) { setEditErr(r.error || 'Valor inválido'); return false }
     setEditErr(null)
     pin(cell.rowId)
+    if (activeLevels.some(l => l.id === cell.col)) movedRef.current = cell.rowId
     return true
   }
+  // A edicao desta celula acabou de mudar a linha de grupo? Entao a selecao vai
+  // com ela, em vez de descer para a vizinha do grupo antigo (D3).
+  const justMoved = (cell) => movedRef.current === cell.rowId
 
   // Vizinha na ordem VISIVEL. Passando da borda da coluna, vai para a linha
   // seguinte/anterior; passando da borda da tabela, devolve null.
@@ -220,13 +272,16 @@ export default function DataGrid({
   // tratados aqui: seguem para o desfazer do arquivo (spec 261123, fase 2a).
   const onGridKeyDown = (e) => {
     if (editing || !columns.length) return
+    // Celula selecionada fora da tela (grupo recolhido, filtro) nao recebe tecla:
+    // Delete apagaria um valor que ninguem ve
+    const sel = selected && visibleIds.includes(selected.rowId) ? selected : null
     // Alt+↓ abre o filtro da coluna da celula selecionada (fase 3a)
     if (e.altKey && !e.ctrlKey && !e.metaKey && e.key === 'ArrowDown') {
       if (selected) { e.preventDefault(); openFilter(selected.col) }
       return
     }
     if (e.ctrlKey || e.metaKey || e.altKey) return
-    if (!selected) {
+    if (!sel) {
       if (visibleIds.length && ['ArrowDown', 'ArrowUp', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(e.key)) {
         e.preventDefault(); setSelected({ rowId: visibleIds[0], col: columns[0] })
       }
@@ -235,28 +290,28 @@ export default function DataGrid({
     const moves = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }
     if (moves[e.key]) {
       e.preventDefault()
-      const next = neighbor(selected, moves[e.key][0], moves[e.key][1], false)
+      const next = neighbor(sel, moves[e.key][0], moves[e.key][1], false)
       if (next) setSelected(next)
       return
     }
-    if (e.key === 'Enter' && e.shiftKey && onOpenRow) { e.preventDefault(); onOpenRow(Number(selected.rowId)); return }
-    if (e.key === 'Enter' || e.key === 'F2') { e.preventDefault(); startEdit(selected); return }
+    if (e.key === 'Enter' && e.shiftKey && onOpenRow) { e.preventDefault(); onOpenRow(Number(sel.rowId)); return }
+    if (e.key === 'Enter' || e.key === 'F2') { e.preventDefault(); startEdit(sel); return }
     if (e.key === 'Delete' || e.key === 'Backspace') {
       // Limpar um valor que o tipo nao aceita vazio (numero, true/false) abre o
       // campo vazio com o motivo, em vez de falhar calado
       e.preventDefault()
-      if (!editable(selected)) return
-      if (!commit(selected, '')) { setEditing(selected); setEditVal('') }
+      if (!editable(sel)) return
+      if (!commit(sel, '')) { setEditing(sel); setEditVal('') }
       return
     }
     if (e.key === 'Escape') { e.preventDefault(); setSelected(null); return }
     if (e.key === 'Tab') {
-      const next = neighbor(selected, 0, e.shiftKey ? -1 : 1, true)
+      const next = neighbor(sel, 0, e.shiftKey ? -1 : 1, true)
       if (next) { e.preventDefault(); setSelected(next) }
       return
     }
     // Tecla imprimivel: comeca a editar SUBSTITUINDO o valor, como numa planilha
-    if (e.key.length === 1) { e.preventDefault(); startEdit(selected, e.key) }
+    if (e.key.length === 1) { e.preventDefault(); startEdit(sel, e.key) }
   }
 
   // Teclado dentro do campo de edicao
@@ -265,7 +320,7 @@ export default function DataGrid({
       // Enter confirma e desce uma linha (planilha); na ultima, fica onde esta
       e.preventDefault()
       if (!commit(editing, editVal)) return
-      const down = neighbor(editing, 1, 0, false)
+      const down = justMoved(editing) ? null : neighbor(editing, 1, 0, false)
       setSelected(down || editing)
       setEditing(null)
       focusGrid()
@@ -273,7 +328,9 @@ export default function DataGrid({
       // Tab confirma e abre a proxima celula na ordem visivel; na borda, fecha
       e.preventDefault()
       if (!commit(editing, editVal)) return
-      const next = neighbor(editing, 0, e.shiftKey ? -1 : 1, true)
+      let next = neighbor(editing, 0, e.shiftKey ? -1 : 1, true)
+      // Na borda da linha que mudou de grupo, a vizinha de tela ja e outra: fica nela
+      if (next && justMoved(editing) && next.rowId !== editing.rowId) next = null
       if (next && editable(next)) startEdit(next)
       else if (next) { setEditing(null); setSelected(next); focusGrid() }
       else { setEditing(null); focusGrid() }
@@ -330,63 +387,123 @@ export default function DataGrid({
   const closeFilter = (backToGrid) => { setFilterCol(null); if (backToGrid) focusGrid() }
   const clearAll = () => { setColumnFilters([]); if (search) setSearch('') }
 
-  // Coluna do numero mais larga quando ele tambem e o botao do registro
-  const numWidth = onOpenRow ? 60 : 44
-  const totalWidth = numWidth + widths.reduce((a, b) => a + b, 0) + (onDeleteRow ? 36 : 0)
-  // Barra da grade: sempre no JSON (tem a busca); no CSV so com filtro ligado
+  // Mudancas do agrupamento. Com um campo aberto (valor recusado, FIX-004) nada
+  // muda: recolher o grupo esconderia o campo com o que foi digitado.
+  const changeGrouping = (patch) => { if (!editing) setGrouping(g => ({ ...g, ...patch })) }
+  const setLevels = (next) => changeGrouping({
+    levels: next, collapsed: keepCollapsed(collapsed, next), onlyTotals: next.length > 0 && onlyTotals,
+  })
+  const setTotal = (col, fn) => {
+    const next = { ...totals }
+    if (fn) next[col] = fn; else delete next[col]
+    changeGrouping({ totals: next })
+  }
+  // Clique recolhe ou abre o grupo; Alt+clique, todos os do mesmo nivel
+  const toggleGroup = (node, open, wholeLevel) => {
+    const keys = new Set(wholeLevel ? allKeys(tree, node.level) : [node.key])
+    const rest = collapsed.filter(k => !keys.has(k))
+    changeGrouping({ collapsed: open ? [...rest, ...keys] : rest })
+  }
+
+  // Totais: formato de cada coluna e «Total geral» (as linhas que passam no filtro)
+  const totalCols = columns.filter(c => totals[c])
+  const totalStyles = useMemo(
+    () => Object.fromEntries(totalCols.map(c => [c, numberStyle(rows.map(r => toText(r[c])))])), [rows, totals]) // eslint-disable-line react-hooks/exhaustive-deps
+  const grand = useMemo(
+    () => Object.fromEntries(totalCols.map(c => [c, aggregate(visible, c, getText)])), [visible, totals]) // eslint-disable-line react-hooks/exhaustive-deps
+  // Coluna com total alarga, se preciso, para o maior total possivel caber: numero
+  // cortado engana. Medido so ao ESCOLHER o total; editar e filtrar nao mexem na
+  // largura (FIX-005).
+  const colWidths = useMemo(() => columns.map((c, i) => (totals[c]
+    ? Math.max(widths[i], Math.round(widestTotal(rows.map(r => toText(r[c])), totals[c]) * 7.8 + 52)) : widths[i])),
+  [widths, totals]) // eslint-disable-line react-hooks/exhaustive-deps
+  const [labelFrom, labelTo] = labelRun(columns.map(c => !!totals[c]), numWidth, colWidths)
+
+  const totalWidth = numWidth + colWidths.reduce((a, b) => a + b, 0) + (onDeleteRow ? 36 : 0)
   const hasAny = activeFilters.length > 0 || search !== ''
-  const showBar = !searchControlled || hasAny
   const multiSort = sorting.length > 1
   // Coluna do filtro aberto e numerica? (decide a aba «Faixa» ou «Padroes»)
   const filterNumeric = useMemo(
     () => (filterCol ? isNumericColumn(rows.map(r => toText(r[filterCol]))) : false),
     [filterCol, rows], // eslint-disable-line react-hooks/exhaustive-deps
   )
+  // Linha de grupo da mesma altura das outras: a lixeira e quem faz a do CSV
+  const rowHeight = onDeleteRow ? '32px' : undefined
+  const tooMany = useCallback(col => hasTooManyValues(visible, col, getText), [visible])
+
+  // Celulas de uma linha de grupo ou do «Total geral»: o rotulo ocupa colunas
+  // sem total; cada total fica na coluna dele, alinhado com os valores.
+  const summaryCells = (label, aggs, style) => {
+    const cells = []
+    for (let i = -1; i < columns.length; i++) { // -1 = a coluna do numero
+      if (i === labelFrom) {
+        cells.push(<td key="label" colSpan={labelTo - labelFrom + 1} style={{ ...tdStyle, ...style, cursor: 'inherit', whiteSpace: 'nowrap', textOverflow: 'ellipsis' }}>{label}</td>)
+        i = labelTo
+        continue
+      }
+      const col = columns[i]
+      const fn = totals[col]
+      if (!fn) { cells.push(<td key={i} style={{ ...tdStyle, ...style, cursor: 'inherit' }} />); continue }
+      const agg = aggs[col]
+      const text = formatTotal(totalValue(agg, fn), totalStyles[col], fn)
+      const left = agg.bad ? ` — ${agg.bad} ${agg.bad === 1 ? 'célula não é número e ficou' : 'células não são número e ficaram'} de fora` : ''
+      cells.push(
+        <td key={i} data-total={col} title={`${TOTAL_LABEL[fn]} de ${col}: ${text}${left}`}
+          style={{ ...tdStyle, ...style, cursor: 'inherit', whiteSpace: 'nowrap', textOverflow: 'ellipsis', fontWeight: 500 }}>
+          {text}{agg.bad ? '*' : ''} <span style={{ fontSize: '10px', fontWeight: 400, color: 'var(--text-muted)' }}>{TOTAL_SHORT[fn]}</span>
+        </td>)
+    }
+    if (onDeleteRow) cells.push(<td key="del" style={{ ...tdStyle, ...style, cursor: 'inherit' }} />)
+    return cells
+  }
 
   return (
     <div style={{ flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-      {showBar && (
-        <div data-grid-bar style={{
-          display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px',
-          padding: '6px 10px', borderBottom: '1px solid var(--border)',
-          background: 'var(--surface)', flexShrink: 0, fontSize: '12px',
-        }}>
-          {!searchControlled && (
-            <input
-              value={ownSearch}
-              onChange={e => setOwnSearch(e.target.value)}
-              placeholder="Buscar nesta tabela…"
-              aria-label="Buscar nesta tabela"
-              style={{
-                padding: '4px 8px', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)',
-                fontSize: '12px', background: 'var(--bg)', color: 'var(--text)', outline: 'none', width: '180px',
-              }}
-            />
-          )}
-          {searchControlled && search !== '' && (
-            <Chip label={`busca: «${search}»`} onRemove={() => setSearch('')} />
-          )}
-          {activeFilters.map(f => (
-            <Chip key={f.id} label={`${f.id}: ${describeCond(f.value)}`}
-              onOpen={() => openFilter(f.id)} onRemove={() => setColumnFilter(f.id, null)} />
-          ))}
-          {hasAny && (
-            <button onClick={clearAll} style={barBtn}>Limpar filtros</button>
-          )}
-          {!searchControlled && (
-            <span style={{ marginLeft: 'auto', color: 'var(--text-faint)' }}>
-              {visible.length} / {rows.length} linhas
-            </span>
-          )}
-        </div>
-      )}
+      {/* Barra fixa (DEC-017, D1): ligar um filtro ou um grupo nao empurra a tabela */}
+      <div data-grid-bar style={{
+        display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '6px',
+        padding: '6px 10px', borderBottom: '1px solid var(--border)',
+        background: 'var(--surface)', flexShrink: 0, fontSize: '12px',
+      }}>
+        {!searchControlled && (
+          <input
+            value={ownSearch}
+            onChange={e => setOwnSearch(e.target.value)}
+            placeholder="Buscar nesta tabela…"
+            aria-label="Buscar nesta tabela"
+            style={{
+              padding: '4px 8px', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)',
+              fontSize: '12px', background: 'var(--bg)', color: 'var(--text)', outline: 'none', width: '180px',
+            }}
+          />
+        )}
+        <GroupBar levels={levels} suspended={suspended} columns={columns} tooMany={tooMany} onLevels={setLevels}
+          onlyTotals={onlyTotals} onOnlyTotals={on => changeGrouping({ onlyTotals: on })}
+          onCollapseAll={() => changeGrouping({ collapsed: allKeys(tree) })}
+          onExpandAll={() => changeGrouping({ collapsed: [] })} />
+        {searchControlled && search !== '' && (
+          <Chip label={`busca: «${search}»`} onRemove={() => setSearch('')} />
+        )}
+        {activeFilters.map(f => (
+          <Chip key={f.id} label={`${f.id}: ${describeCond(f.value)}`}
+            onOpen={() => openFilter(f.id)} onRemove={() => setColumnFilter(f.id, null)} />
+        ))}
+        {hasAny && (
+          <button onClick={clearAll} style={barBtn}>Limpar filtros</button>
+        )}
+        {!searchControlled && (
+          <span style={{ marginLeft: 'auto', color: 'var(--text-faint)' }}>
+            {visible.length} / {rows.length} linhas
+          </span>
+        )}
+      </div>
 
       <div ref={wrapRef} tabIndex={0} onKeyDown={onGridKeyDown}
         style={{ flex: '1 1 auto', minHeight: 0, overflow: 'auto', outline: 'none', maxHeight }}>
         <table style={{ borderCollapse: 'collapse', tableLayout: 'fixed', width: `${totalWidth}px`, minWidth: '100%', fontSize: '13px' }}>
           <colgroup>
             <col style={{ width: `${numWidth}px` }} />
-            {widths.map((w, i) => <col key={i} style={{ width: `${w}px` }} />)}
+            {colWidths.map((w, i) => <col key={i} style={{ width: `${w}px` }} />)}
             {onDeleteRow && <col style={{ width: '36px' }} />}
           </colgroup>
           <thead>
@@ -427,7 +544,27 @@ export default function DataGrid({
             </tr>
           </thead>
           <tbody>
-            {visible.map(row => {
+            {items.map(item => {
+              if (item.kind === 'group') {
+                const { node, open } = item
+                // Em «So totais» o ultimo nivel nao tem o que abrir
+                const leaf = onlyTotals && !node.children
+                return (
+                  <tr key={'g' + node.key} data-group-row={node.key} data-level={node.level} aria-expanded={leaf ? undefined : open}
+                    onClick={leaf ? undefined : e => toggleGroup(node, open, e.altKey)}
+                    title={leaf ? undefined : 'Clique recolhe ou abre · Alt+clique: todos deste nível'}
+                    style={{ height: rowHeight, borderBottom: '1px solid var(--border)', background: node.level === 0 ? 'var(--gray-light)' : 'var(--bg)', cursor: leaf ? 'default' : 'pointer', userSelect: 'none' }}>
+                    {summaryCells(
+                      <span style={{ paddingLeft: `${node.level * 18}px` }}>
+                        <span style={{ display: 'inline-block', width: '16px', color: 'var(--text-muted)' }}>{leaf ? '' : open ? '▾' : '▸'}</span>
+                        <span style={{ color: 'var(--text-muted)' }}>{node.col}: </span>
+                        <span style={{ fontWeight: 600, fontStyle: node.value === '' ? 'italic' : 'normal' }}>{valueLabel(node.value)}</span>
+                        <span data-group-count style={{ color: 'var(--text-muted)', marginLeft: '8px', fontSize: '12px' }}>{plural(node.count)}</span>
+                      </span>, node.aggs)}
+                  </tr>
+                )
+              }
+              const { row } = item
               // Linha a vista que nao passaria nos filtros: ponto de aviso (D2)
               const pinnedOut = pins.has(row.id) && !passesFilters(row.original)
               return (
@@ -462,6 +599,8 @@ export default function DataGrid({
                         title={isEditing ? undefined : text}
                         style={{
                           ...tdStyle, position: 'relative',
+                          // o «Total geral» preso no pe nao cobre a celula selecionada
+                          scrollMarginBottom: totalCols.length ? '36px' : undefined,
                           cursor: canEditCell && !canEditCell(raw) ? 'default' : 'cell',
                           boxShadow: isSel && !isEditing ? 'inset 0 0 0 2px var(--accent)' : 'none',
                         }}>
@@ -522,6 +661,16 @@ export default function DataGrid({
               )
             })}
           </tbody>
+          {totalCols.length > 0 && (
+            <tfoot>
+              <tr data-grand-total style={{ height: rowHeight, position: 'sticky', bottom: 0, zIndex: 4 }}>
+                {summaryCells(
+                  <><span style={{ fontWeight: 600 }}>Total geral</span>
+                    <span style={{ color: 'var(--text-muted)', marginLeft: '8px', fontSize: '12px' }}>{plural(visible.length)}</span></>,
+                  grand, { background: 'var(--gray-light)', borderTop: '2px solid var(--border)' })}
+              </tr>
+            </tfoot>
+          )}
         </table>
       </div>
 
@@ -537,6 +686,11 @@ export default function DataGrid({
           cond={condOf(filterCol)}
           onChange={cond => setColumnFilter(filterCol, cond)}
           onClose={closeFilter}
+          footer={
+            <GroupFooter col={filterCol} numeric={filterNumeric} levels={levels} total={totals[filterCol]}
+              tooMany={tooMany} onTotal={fn => setTotal(filterCol, fn)}
+              onLevels={next => { setLevels(next); closeFilter(true) }} />
+          }
         />
       )}
     </div>
@@ -551,10 +705,8 @@ export default function DataGrid({
  * pular de lugar enquanto se clica. Fase 3b: aba «Padroes» (coluna de texto) ou
  * «Faixa» (coluna numerica: ≥ e ≤).
  */
-function ColumnFilterPopover({ column, anchor, cond, numeric, onChange, onClose }) {
+function ColumnFilterPopover({ column, anchor, cond, numeric, onChange, onClose, footer }) {
   const boxRef = useRef(null)
-  const closeRef = useRef(onClose)
-  closeRef.current = onClose
   const [query, setQuery] = useState('')
   const [tab, setTab] = useState('values') // 'values' | 'patterns' | 'range'
   const [draft, setDraft] = useState('') // padrao sendo digitado
@@ -573,18 +725,10 @@ function ColumnFilterPopover({ column, anchor, cond, numeric, onChange, onClose 
   const shown = matched.length > MAX_LIST ? matched.slice(0, MAX_LIST) : matched
 
   // Clique fora fecha (o ▾ da propria coluna alterna sozinho)
-  useEffect(() => {
-    const onDown = (e) => {
-      if (boxRef.current?.contains(e.target)) return
-      if (e.target?.closest?.('[data-filter-btn]')) return
-      closeRef.current(false)
-    }
-    document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
-  }, [])
+  useOutsideClose(boxRef, '[data-filter-btn]', onClose)
 
   const onKeyDown = (e) => {
-    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeRef.current(true) }
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(true) }
   }
 
   const mark = { include: '+', exclude: '−', neutral: '' }
@@ -592,12 +736,7 @@ function ColumnFilterPopover({ column, anchor, cond, numeric, onChange, onClose 
 
   return createPortal(
     <div ref={boxRef} data-grid-popover role="dialog" aria-label={`Filtro da coluna ${column.id}`} onKeyDown={onKeyDown}
-      style={{
-        position: 'fixed', left: pos.left, top: pos.top, bottom: pos.bottom, maxHeight: pos.maxHeight,
-        width: `${POPOVER_WIDTH}px`, zIndex: 1100, display: 'flex', flexDirection: 'column',
-        background: 'var(--surface)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)',
-        boxShadow: '0 6px 24px rgba(0,0,0,0.18)', fontSize: '12px', color: 'var(--text)',
-      }}>
+      style={popoverStyle(pos)}>
       <div style={{ padding: '8px 10px 6px', borderBottom: '1px solid var(--border)', display: 'flex', flexDirection: 'column', gap: '6px' }}>
         <span style={{ fontWeight: 500, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{column.id}</span>
         <div role="tablist" style={{ display: 'flex', gap: '4px' }}>
@@ -619,7 +758,7 @@ function ColumnFilterPopover({ column, anchor, cond, numeric, onChange, onClose 
       )}
       {tab === 'range' && <RangeTab cond={cond} onChange={onChange} />}
       {tab === 'values' && <>
-      <div data-filter-list style={{ overflowY: 'auto', flex: 1, minHeight: 0, padding: '4px 0' }}>
+      <div data-filter-list style={{ overflowY: 'auto', flex: 1, minHeight: '84px', padding: '4px 0' }}>
         {shown.map(v => {
           const st = stateOf(cond, v)
           return (
@@ -656,8 +795,40 @@ function ColumnFilterPopover({ column, anchor, cond, numeric, onChange, onClose 
         <button onClick={() => onChange(null)} style={barBtn}>Limpar a coluna</button>
       </div>
       </>}
+      {footer}
     </div>,
     document.body,
+  )
+}
+
+/**
+ * Pe do painel da coluna (fase 4): agrupar por ela (ou desfazer) e, em coluna
+ * numerica, o total que aparece nas linhas de grupo e no «Total geral».
+ */
+function GroupFooter({ col, numeric, levels, total, tooMany, onTotal, onLevels }) {
+  const grouped = levels.some(l => l.id === col)
+  const [blocked] = useState(() => tooMany(col))
+  const full = levels.length >= MAX_GROUP_LEVELS
+  const why = grouped ? undefined : full ? `Já há ${MAX_GROUP_LEVELS} níveis`
+    : blocked ? `Mais de ${MAX_GROUP_VALUES} valores diferentes: filtre antes de agrupar` : undefined
+  return (
+    <div data-group-footer style={{ display: 'flex', flexDirection: 'column', gap: '6px', padding: '6px 10px', borderTop: '1px solid var(--border)', flexShrink: 0 }}>
+      <button data-group-by disabled={!!why} title={why}
+        onClick={() => onLevels(grouped ? levels.filter(l => l.id !== col) : [...levels, { id: col, order: 'asc' }])}
+        style={{ ...barBtn, alignSelf: 'flex-start', opacity: why ? 0.5 : 1, cursor: why ? 'default' : 'pointer' }}>
+        {grouped ? 'Tirar do agrupamento' : 'Agrupar por esta coluna'}
+      </button>
+      {why && <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>{why}</span>}
+      {(numeric || total) && (
+        <div role="group" aria-label="Total da coluna" style={{ display: 'flex', alignItems: 'center', gap: '3px' }}>
+          <span style={{ color: 'var(--text-muted)' }}>Total:</span>
+          {[['', 'nenhum'], ['sum', 'soma'], ['avg', 'média'], ['min', 'mín'], ['max', 'máx']].map(([k, label]) => (
+            <button key={k} data-total-fn={k || 'none'} aria-pressed={(total || '') === k} onClick={() => onTotal(k)}
+              style={{ ...barBtn, padding: '3px 5px', background: (total || '') === k ? 'var(--accent-light)' : 'var(--surface)', borderColor: (total || '') === k ? 'var(--accent)' : 'var(--border)' }}>{label}</button>
+          ))}
+        </div>
+      )}
+    </div>
   )
 }
 
@@ -767,23 +938,58 @@ function describeCond(cond) {
   return parts.join(' · ')
 }
 
-/**
- * Posicao do painel: logo abaixo do cabecalho, sem sair da janela (encosta na
- * borda); sem espaco embaixo, abre para cima.
- */
-function placePopover(anchor) {
-  const r = anchor?.getBoundingClientRect?.() || { left: 8, top: 40, bottom: 40 }
-  const vw = window.innerWidth || 1024
-  const vh = window.innerHeight || 768
-  const left = Math.max(8, Math.min(r.left, vw - POPOVER_WIDTH - 8))
-  const below = vh - r.bottom - 10
-  if (below >= 240 || below >= r.top) return { left, top: r.bottom + 2, maxHeight: Math.max(160, below) }
-  return { left, bottom: vh - r.top + 2, maxHeight: Math.max(160, r.top - 10) }
-}
-
 /** Ordem/filtro guardados que ainda valem: so colunas que existem no arquivo. */
 function keepKnown(list, columns) {
   return Array.isArray(list) ? list.filter(x => columns.includes(x.id)) : []
+}
+
+/** Agrupamento guardado, sem as colunas que o arquivo nao tem mais. */
+function initGrouping(saved, columns) {
+  const levels = keepKnown(saved?.levels, columns)
+  return {
+    levels,
+    totals: Object.fromEntries(Object.entries(saved?.totals || {}).filter(([c]) => columns.includes(c))),
+    collapsed: keepCollapsed(saved?.collapsed || [], levels),
+    onlyTotals: levels.length > 0 && !!saved?.onlyTotals,
+  }
+}
+
+/** Texto da celula de uma linha do TanStack (guardado por ele: nao refaz o `toText`). */
+function getText(row, col) {
+  return row.getValue(col)
+}
+
+/** «1 linha», «12 linhas». */
+function plural(n) {
+  return `${n} ${n === 1 ? 'linha' : 'linhas'}`
+}
+
+/**
+ * Tamanho, em caracteres, do maior total que a coluna pode mostrar: na soma, a
+ * dos valores sem sinal (nenhum grupo passa dela); nos outros, o maior valor.
+ */
+function widestTotal(texts, fn) {
+  let sum = 0, max = 0
+  for (const t of texts) { const n = Math.abs(parseNum(t) ?? 0); sum += n; if (n > max) max = n }
+  const style = numberStyle(texts)
+  const decimals = fn === 'avg' ? Math.max(style.decimals, 2) : style.decimals
+  return formatTotal(-(fn === 'sum' ? sum : max), { ...style, decimals, fixed: true }, fn).length
+}
+
+/**
+ * Onde vai o rotulo da linha de grupo: a primeira sequencia de colunas sem
+ * total com largura para ele (-1 = a coluna do numero); nao havendo, a mais larga.
+ */
+function labelRun(hasTotal, numWidth, widths) {
+  let best = [-1, -1], bestW = 0
+  let from = -1, w = numWidth
+  for (let i = 0; i <= hasTotal.length; i++) {
+    if (i < hasTotal.length && !hasTotal[i]) { if (w === 0) from = i; w += widths[i]; continue }
+    if (w > bestW) { best = [from, i - 1]; bestW = w }
+    if (bestW >= 260) break
+    w = 0
+  }
+  return best
 }
 
 /** Texto padrao de uma celula: null/undefined viram vazio. */
@@ -800,7 +1006,8 @@ const NO_PINS = new Set()
 const MAX_SORT_LEVELS = 3
 const SUPERSCRIPT = ['¹', '²', '³']
 const MAX_LIST = 200 // valores mostrados no painel; acima disso, «refine a busca»
-const POPOVER_WIDTH = 260
+const TOTAL_LABEL = { sum: 'Soma', avg: 'Média', min: 'Mínimo', max: 'Máximo' }
+const TOTAL_SHORT = { sum: 'soma', avg: 'média', min: 'mín', max: 'máx' }
 
 const thStyle = {
   padding: '8px 12px', textAlign: 'left', fontWeight: '500',
@@ -811,11 +1018,6 @@ const thStyle = {
 const tdStyle = {
   padding: '6px 12px', borderRight: '1px solid var(--border)', overflow: 'hidden',
   cursor: 'cell',
-}
-const barBtn = {
-  fontSize: '11px', padding: '3px 8px', borderRadius: 'var(--radius-sm)',
-  border: '1px solid var(--border)', background: 'var(--surface)',
-  color: 'var(--text)', cursor: 'pointer',
 }
 const fieldStyle = {
   padding: '4px 8px', border: '1px solid var(--border)', borderRadius: 'var(--radius-sm)',

@@ -468,7 +468,7 @@ function ArrayTable({ value, path, onUpdate }) {
       </div>
 
       <div style={{ fontSize: '10px', color: 'var(--text-faint)', marginTop: '5px' }}>
-        {value.length} linhas · clique seleciona · setas movem · Enter, F2 ou digitar edita · Enter grava e desce · Tab avança · Esc cancela · clique no cabeçalho ordena (Shift+clique soma nível) · ▾ filtra por valores (Alt+↓) · o nº da linha (ou Shift+Enter) abre o registro completo{canEdit ? '' : ' · edição indisponível para esta seção'}
+        {value.length} linhas · clique seleciona · setas movem · Enter, F2 ou digitar edita · Enter grava e desce · Tab avança · Esc cancela · clique no cabeçalho ordena (Shift+clique soma nível) · ▾ filtra, agrupa e soma (Alt+↓) · clique no grupo recolhe (Alt+clique: o nível todo) · o nº da linha (ou Shift+Enter) abre o registro completo{canEdit ? '' : ' · edição indisponível para esta seção'}
       </div>
 
       {openIdx !== null && value[openIdx] && (

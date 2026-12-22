@@ -147,7 +147,7 @@ export default function CsvViewer() {
         padding: '4px 16px', borderTop: '1px solid var(--border)',
         background: 'var(--surface)', fontSize: '11px', color: 'var(--text-faint)', flexShrink: 0,
       }}>
-        Clique seleciona · setas movem · Enter, F2 ou digitar edita · Enter confirma e desce · Tab confirma e avança · Esc cancela · Delete limpa · clique no cabeçalho ordena (3º clique tira a ordem; Shift+clique soma nível) · ▾ filtra por valores (Alt+↓) · lixeira exclui (Desfazer na barra ou Ctrl+Z)
+        Clique seleciona · setas movem · Enter, F2 ou digitar edita · Enter confirma e desce · Tab confirma e avança · Esc cancela · Delete limpa · clique no cabeçalho ordena (3º clique tira a ordem; Shift+clique soma nível) · ▾ filtra, agrupa e soma (Alt+↓) · clique no grupo recolhe (Alt+clique: o nível todo) · lixeira exclui (Desfazer na barra ou Ctrl+Z)
       </div>
     </div>
   )
