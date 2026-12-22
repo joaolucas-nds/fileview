@@ -35,7 +35,7 @@ O projeto nasceu de uma análise de viabilidade (2026-05, ver HISTORY.md seção
 `devDependencies`: `@vitejs/plugin-react` ^4.3.1, `vite` ^5.4.10.
 
 ## Build e validação (a rede deste projeto)
-- **Rede automática:** `npm run build` (Vite) — devolve código de saída; é a única. **Suíte de testes no repositório: nenhuma ainda.** O chat tem uma bateria jsdom fora do Git, em `../testes-jsdom-chat/` (`preparar.sh` monta, `rodar.sh` roda; 261 verificações em 2026-12-22, com a 0.1.19).
+- **Rede automática:** `npm run build` (Vite) — devolve código de saída; é a única. **Suíte de testes no repositório: nenhuma ainda.** O chat tem uma bateria jsdom fora do Git, em `../testes-jsdom-chat/` (`preparar.sh` monta, `rodar.sh` roda; 263 verificações em 2026-12-22, com a 0.1.20).
 - **Linha de base:** nenhuma.
 - **Na tela, pelo dono:** o roteiro que o chat entrega junto de cada WO de código — cada item diz o que se vê quando está certo. Arquivos de teste prontos em `../261112-roteiro-teste/` (fora do repo).
 - **O que o ambiente do chat não roda:** a interface (navegador) e o `npm run build` do repo (o `node_modules` é do Windows). No lugar: o chat simula a WO numa cópia a partir do texto dela, confere a sintaxe JSX com um esbuild instalado na VM e roda a lógica pura em node; o build de verdade é do Code.
@@ -250,7 +250,7 @@ O ASU (patches `.yaml`) foi usado de 2026-06-27 a 2026-11-07 e está desligado; 
 
 ## 📁 Arquivos Críticos (não mexer sem contexto)
 > Conhecimento estável — veio do STATUS em 2026-11-10.
-- `src/viewers/renderMarkdown.js` — a limpeza (DOMPurify) é o ÚLTIMO passo, sobre o HTML inteiro; nada de HTML do arquivo vai para a tela por outro caminho (DEC-018).
+- `src/viewers/renderMarkdown.js` — a limpeza (DOMPurify) é o ÚLTIMO passo, sobre o HTML inteiro; nada de HTML do arquivo vai para a tela por outro caminho (DEC-018). O `target="_blank"` dos links entra num gancho do próprio DOMPurify (`afterSanitizeAttributes`), por isso vale também para `<a>` escrito em HTML.
 - `src/context/AppContext.jsx` — estado global; PDFs devem ser Blob URL, nunca ArrayBuffer.
 - `src/editors/MarkdownEditor.jsx` — configuração Tiptap; `StarterKit.configure({ codeBlock: false })` obrigatório.
 - `src/App.css` — todas as CSS vars e classes `.md-output`/`.tiptap-editor`; mudança reflete em tudo.

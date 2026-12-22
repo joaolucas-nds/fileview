@@ -10,6 +10,15 @@
 
 ---
 
+## [0.1.20] — 2026-12-22
+### Modificado
+- **Markdown — links da Prévia** abrem em outra aba. Antes, o site tomava o lugar do FileView e os arquivos abertos se perdiam. Link para o próprio documento (`#secao`) continua na mesma.
+
+### Segurança
+- Atualizadas as cinco bibliotecas do produto com aviso de segurança: `papaparse` 5.7.2, `prosemirror-view` 1.45.0, `@tiptap/core` 2.27.3, `markdown-it` 14.3.4 e `linkify-it` 5.0.4 — colar conteúdo malicioso no Editar e arquivos feitos para travar a aba.
+
+---
+
 ## [0.1.19] — 2026-12-22
 ### Adicionado
 - **Markdown — copiar o bloco de código:** cada bloco da Prévia tem uma barra com o nome da linguagem e o botão «Copiar», que leva o bloco inteiro para a área de transferência.

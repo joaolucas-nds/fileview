@@ -6,7 +6,8 @@
 ---
 
 ## Versão Atual
-**[0.1.19]** — 2026-12-22 — Abrir arquivo deixa na frente o primeiro da lista, inclusive um que já estava aberto (FIX-007); bloco de código do Markdown com «Copiar», nome da linguagem e cores; HTML do `.md` limpo, sem script (DEC-018). **Escrita e testada pelo chat; falta a wo0021 (build e publicação) e a conferência na tela pelo dono.**
+**[0.1.20]** — 2026-12-22 — Links da Prévia do Markdown abrem em outra aba; cinco bibliotecas do produto atualizadas por aviso de segurança (`npm audit --omit=dev`: 0). **Escrita e testada pelo chat; falta a wo0022 (build e publicação) e a conferência na tela pelo dono.**
+**[0.1.19]** — 2026-12-22 — Abrir arquivo deixa na frente o primeiro da lista, inclusive um que já estava aberto (FIX-007); bloco de código do Markdown com «Copiar», nome da linguagem e cores; HTML do `.md` limpo, sem script (DEC-018). Build verde (`d58850b`, wo0021); **falta a conferência na tela pelo dono** (roteiro de 8 itens).
 **[0.1.18]** — 2026-12-22 — Fase 4 da grade (DEC-017): agrupar em até 3 níveis na linha «Agrupar:» ou no ▾, totais por coluna numérica (soma, média, mín, máx) na linha de grupo e em «Total geral», «Só totais», editar a coluna agrupada leva a linha ao grupo novo; guardado por arquivo aberto. Build verde (`e774320`, wo0020); **falta a conferência na tela pelo dono** (roteiro de 14 itens).
 **[0.1.17]** — 2026-12-02 — Fase 3b da grade (DEC-015): aba «Padrões» no ▾ de coluna de texto (`aço`, `aço*`, `*terra`, `*metal*`, palavra a palavra, sem acento e sem caixa, três estados — o neutro fica guardado sem filtrar) e aba «Faixa» em coluna numérica (≥ e ≤); chips com padrões e faixa; número em formato pt-BR (`10,5`, `1.234,56`) vale na faixa e na ordenação. Build verde (`f03fb68`); **conferido na tela pelo dono em 2026-12-02: 7/7 ok** `[relatado pelo dono]`. Fase 3 da grade fechada.
 **[0.1.16]** — 2026-12-01 — CSV separado por `;` (padrão do Excel em pt-BR) e tab regravados com o mesmo separador; arquivo de texto com BOM UTF-8 (CSV do Excel, JSON...) salva com o BOM (FIX-006). Build verde (`5eb0c27`); **conferido na tela pelo dono em 2026-12-01: 5/5 ok** `[relatado pelo dono]`.
@@ -39,15 +40,17 @@
 
 ## 🔧 Em Progresso
 - **Alarme do método C (DEC-016):** erros que chegaram a um commit — 0 por WO, 0 por bloco; WOs paradas seguidas por conteúdo — 0. Um erro que chegue a commit, ou duas paradas seguidas, suspende o método: a WO seguinte vai na forma «edições» e o dono decide.
-- **0.1.19:** aplicar a wo0021 e fazer o roteiro do dono (8 itens, entregue no chat em 2026-12-22).
+- **0.1.20:** aplicar a wo0022 e fazer o roteiro do dono (5 itens, entregue no chat em 2026-12-22).
+- **0.1.19:** publicada; falta o roteiro do dono (8 itens, entregue no chat em 2026-12-22).
 - **0.1.18 (fase 4):** publicada; falta o roteiro do dono (14 itens, entregue no chat em 2026-12-22). A carga de 50 mil linhas agrupadas só o roteiro responde: o navegador do ambiente do chat não tem memória para ela.
 - **Volta atrás combinada:** se o visual nativo do PDF não agradar, a opção C (abrir o PDF numa aba nova do navegador) está registrada em IDEAS → Adiadas.
 
 ## ❌ Quebrado / Com Problema
-- Nenhum bug conhecido no produto (os dois de 2026-12-22 saíram na 0.1.19: FIX-007 e DEC-018).
+- **Markdown, modo Editar: a primeira edição apaga conteúdo do arquivo inteiro.** Link vira texto sem endereço, imagem some, e `- [x]` vira `- \[x\]` (deixa de ser tarefa). Só abrir o Editar não estraga nada. O Ctrl+Z dentro do Editar NÃO traz de volta; o botão ↶ na Fonte ou na Prévia traz tudo, enquanto o arquivo estiver aberto. Causa provável: o editor não tem as extensões de link, imagem e lista de tarefas do Tiptap, e o que ele não conhece se perde ao regravar. Medido no Chrome, igual na 0.1.19 e na 0.1.20 `[medido pelo chat em 2026-12-22]`. **Enquanto não se conserta: editar pelo modo Fonte arquivo que tenha link, imagem ou tarefa.**
 
 ## 📋 Backlog (curto prazo — itens acionáveis)
-- [ ] **Dependências com aviso de segurança:** `npm audit --omit=dev` acusa 5 (Tiptap, prosemirror-view — colar conteúdo malicioso no Editar —, markdown-it, linkify-it e papaparse — lentidão com arquivo malicioso) `[medido pelo chat em 2026-12-22]`. Já existiam antes da 0.1.19. Atualizar dentro da mesma versão maior e refazer os testes do editor e do CSV.
+- [ ] **0.1.21 — Editar sem perder link, imagem e tarefa** (ver «Quebrado»): extensões do Tiptap 2.27 e teste de ida e volta — abrir, digitar uma letra e comparar o resto do arquivo. `[proposto pelo assistente]` como próxima frente, antes da fase 5.
+- [ ] **Vite 5 → versão maior nova:** os avisos que restam no `npm audit` (um «critical») são do Vite 5 e do esbuild dele, e só valem para o servidor de desenvolvimento (`npm run dev`); o site publicado não os leva. O «critical» exige o servidor exposto na rede: não rodar com `--host`. Troca de versão maior: decidir à parte `[medido pelo chat em 2026-12-22]`.
 - [ ] **Busca Ctrl+F no SourceEditor** — highlight de ocorrências no textarea.
 - [ ] **Tooltips customizados** na toolbar do editor MD.
 - [ ] **Fase 5 da grade (DEC-013):** vista de cards para arrays de objetos do JSON. Precisa de spec. Só depois da 0.1.18 conferida.
@@ -56,6 +59,8 @@
 - [ ] **Atualizar o `README.md` e decidir a versão do `package.json`** — README sem o modo Formulário, edição inline e Tab do CSV; `package.json` ainda em `0.1.0` (a versão do produto é a do topo do CHANGELOG). Decidir se a versão do package acompanha o CHANGELOG.
 
 ## 💬 Última conversa
+**2026-12-22 (chat, conversa 2, wo0022)** — wo0021 conferida (`d58850b`, 16 caminhos = inventário + a WO). 0.1.20 escrita: links em outra aba e dependências; 263/263, e o Editar comparado antes e depois no Chrome (mesma saída). Achado: o Editar perde links e imagens (Quebrado). Próximo: aplicar a wo0022; roteiros da 0.1.18, 0.1.19 e 0.1.20; 0.1.21.
+
 **2026-12-22 (chat, conversa 2, wo0021)** — wo0020 conferida (`e774320`, 14 caminhos = inventário + a WO). 0.1.19 escrita: abrir arquivo, bloco de código e HTML limpo; 24 verificações novas (falham no código de antes) + regressão 237/237, e conferida num Chrome real. Próximo: aplicar a wo0021 e os roteiros da 0.1.18 e da 0.1.19.
 
 **2026-12-22 (chat, conversa 2, wo0020)** — Bloco da transferência conferido (`6c53c33`). Fase 4 escrita: motor próprio (`grid/group.js`), 75 verificações novas + regressão 162/162, e conferida pelo chat num Chrome real (foco, alturas, `Ctrl+Z`). A 1ª tentativa do Code não achou a WO (a ponte do chat caiu e o zip não foi extraído; não é parada por conteúdo): o chat gravou na pasta depois. Nota do dono absorvida: abrir arquivo e copiar bloco de código (Backlog, 0.1.19). Próximo: aplicar a wo0020 e o roteiro da 0.1.18.

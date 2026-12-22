@@ -35,6 +35,18 @@ function codeBlock({ text, lang }) {
 
 const marked = new Marked({ gfm: true, breaks: false, useNewRenderer: true, renderer: { code: codeBlock } })
 
+// Link abre em outra aba: na mesma, o site tomava o lugar do FileView e os
+// arquivos abertos se perdiam. `noopener` impede o site de mexer nesta pagina.
+// Link para o proprio documento (`#secao`) fica aqui. Roda depois da limpeza,
+// entao vale tambem para <a> escrito em HTML no .md.
+DOMPurify.addHook('afterSanitizeAttributes', (node) => {
+  if (!['a', 'area'].includes(node.nodeName.toLowerCase())) return
+  const href = node.getAttribute('href') ?? node.getAttribute('xlink:href')
+  if (!href || href.trim().startsWith('#')) return
+  node.setAttribute('target', '_blank')
+  node.setAttribute('rel', 'noopener')
+})
+
 /**
  * Converte e limpa. Sai: script, atributo `on*`, link `javascript:`, iframe
  * (padrao do DOMPurify) e tambem <style> e <form> — um <style> no .md mudaria

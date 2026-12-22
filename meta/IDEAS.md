@@ -25,9 +25,6 @@ Pedido do dono (nota `261222-1118.txt`): além do botão de copiar no bloco de c
 
 ## 🤖 Ideias Ativas — Assistente
 
-### 2026-12-22 — Markdown: link externo abrir em outra aba
-`[proposto pelo assistente]` Clicar num link da Prévia troca a página do FileView pelo site: os arquivos abertos se perdem, e o navegador só pergunta se houver alteração não salva. Abrir em aba nova (`target="_blank"` com `rel="noopener"`) resolve; combina com o sumário e as âncoras.
-
 ### 2026-11-17 — Tabelas: grade compartilhada (CSV + arrays do JSON), filtro por coluna, agrupar e vista de cards
 Pedido do dono, com a Mapoteca como referência. Raciocínio, achados de UX e fases em `meta/analises/261117-ANALISE-ux-tabelas-e-json.md` (decidida na DEC-013) — esta entrada só aponta para lá.
 
@@ -107,6 +104,7 @@ O `title` HTML já existe em todos os botões. Tooltips visuais com delay melhor
 
 ## ✅ Concluídas
 
+- **Markdown: link externo abrir em outra aba** (ideia do assistente de 2026-12-22, pedida pelo dono no mesmo dia) — 0.1.20: links da Prévia com `target="_blank"` e `rel="noopener"`; `#secao` fica na mesma aba.
 - **Análise de viabilidade técnica e de mercado** — pesquisada em 2026-05. Ver HISTORY.md.
 - **MVP v0.1.0** — todos os viewers + editor MD WYSIWYG, 2026-06-05. Ver CHANGELOG.
 - **FIX-001 (PDF Blob URL)** — ArrayBuffer detachado resolvido em 0.1.1.
