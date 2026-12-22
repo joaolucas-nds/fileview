@@ -45,7 +45,7 @@
 ## 📋 Backlog (curto prazo — itens acionáveis)
 - [ ] **Busca Ctrl+F no SourceEditor** — highlight de ocorrências no textarea.
 - [ ] **Tooltips customizados** na toolbar do editor MD.
-- [ ] **Fase 4 da grade (DEC-013):** agrupar (até 3 níveis) com totais — a fase 3 fechou na 0.1.17 (3a e 3b conferidas). Próximo: spec da fase 4 (o QUÊ e as decisões que mudam o que o dono vê), antes de qualquer WO.
+- [ ] **Fase 4 da grade (DEC-013):** agrupar (até 3 níveis) com totais. Spec `meta/specs/261202-grade-de-dados-fase4.md` escrita em 2026-12-02 — **esperando o dono nas decisões D1–D5** (onde se agrupa, que totais, editar com grupos, «Só totais», quanto tempo fica guardado). Depois: DEC-017 e a WO.
 - [ ] **Confirmar o titular do `LICENSE` (MIT):** hoje `Copyright (c) 2026 joaolucas-nds` (o dono do remoto) — `[não confirmado pelo dono]`; se for outro nome, troca de uma linha.
 - [ ] **Atualizar o `README.md` e decidir a versão do `package.json`** — README sem o modo Formulário, edição inline e Tab do CSV; `package.json` ainda em `0.1.0` (CHANGELOG está em 0.1.8). Decidir se a versão do package acompanha o CHANGELOG.
 
