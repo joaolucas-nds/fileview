@@ -19,11 +19,10 @@ function fmt(bytes) {
 }
 
 export default function Sidebar() {
-  const { files, activeId, setActiveId, openFile, closeFile } = useApp()
+  const { files, activeId, setActiveId, openFiles, closeFile } = useApp()
   const inputRef = useRef(null)
   const [dragging, setDragging] = useState(false)
 
-  const handleFiles = (list) => Array.from(list).forEach(openFile)
 
   return (
     <aside style={{
@@ -56,7 +55,8 @@ export default function Sidebar() {
         <input ref={inputRef} type="file" multiple
           accept=".md,.json,.csv,.pdf,.yaml,.yml,.xml,.svg,.txt,.env,.toml,.log"
           style={{ display: 'none' }}
-          onChange={e => handleFiles(e.target.files)}
+          // Limpa o campo: sem isto, escolher de novo o MESMO arquivo nao dispara nada
+          onChange={e => { openFiles(e.target.files); e.target.value = '' }}
         />
       </div>
 
@@ -118,7 +118,7 @@ export default function Sidebar() {
       <div
         onDragOver={e => { e.preventDefault(); setDragging(true) }}
         onDragLeave={() => setDragging(false)}
-        onDrop={e => { e.preventDefault(); setDragging(false); handleFiles(e.dataTransfer.files) }}
+        onDrop={e => { e.preventDefault(); e.stopPropagation(); setDragging(false); openFiles(e.dataTransfer.files) }}
         style={{
           padding: '10px 14px', borderTop: '1px solid var(--sidebar-border)',
           fontSize: '11px', textAlign: 'center',

@@ -4,12 +4,13 @@ import { useApp } from '../context/AppContext'
 const SUPPORTED = ['.md', '.json', '.csv', '.pdf', '.yaml', '.yml', '.xml', '.svg', '.txt', '.env', '.toml', '.log']
 
 export default function DropZone() {
-  const { openFile } = useApp()
+  const { openFiles } = useApp()
   const inputRef = useRef(null)
 
   const handleDrop = (e) => {
     e.preventDefault()
-    Array.from(e.dataTransfer.files).forEach(openFile)
+    e.stopPropagation() // o App tambem ouve o soltar: sem isto, abria duas vezes
+    openFiles(e.dataTransfer.files)
   }
 
   return (
@@ -28,7 +29,7 @@ export default function DropZone() {
         ref={inputRef} type="file" multiple
         accept={SUPPORTED.join(',')}
         style={{ display: 'none' }}
-        onChange={e => Array.from(e.target.files).forEach(openFile)}
+        onChange={e => { openFiles(e.target.files); e.target.value = '' }}
       />
 
       {/* Icon */}

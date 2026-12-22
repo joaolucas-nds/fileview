@@ -17,13 +17,16 @@ A tabela atual funciona mas não é fluida como planilha real. Melhorias desejad
 
 ### 2026-12-22 — Markdown: praticidades dos outros visualizadores
 Pedido do dono (nota `261222-1118.txt`): além do botão de copiar no bloco de código (no backlog), «pesquisar e identificar outras praticidades e funcionalidades visíveis em visualizadores de .md». Pesquisado em 2026-12-22 (extensões Markdown Viewer, Arto, GitHub). Ordem `[proposta pelo assistente]`, do mais barato e útil ao mais caro:
-1. **Nome da linguagem e cores no bloco de código** — o `lowlight` já está no projeto (editor).
+1. ~~Nome da linguagem e cores no bloco de código~~ — feito na 0.1.19, com o botão de copiar.
 2. **Sumário lateral** com a seção atual destacada, e **âncoras nos títulos** — hoje um link interno `#secao` não leva a lugar nenhum, porque o `marked` não põe id nos títulos.
 3. **Avisos do GitHub** (`> [!NOTE]`, `[!WARNING]`) e **copiar tabela**.
 4. **Lembrar a rolagem** (já é ideia própria, abaixo) e **imagem ampliada no clique**.
 5. **Mermaid** e **fórmulas (KaTeX)** — bibliotecas pesadas; só carregando sob demanda, se o dono usar.
 
 ## 🤖 Ideias Ativas — Assistente
+
+### 2026-12-22 — Markdown: link externo abrir em outra aba
+`[proposto pelo assistente]` Clicar num link da Prévia troca a página do FileView pelo site: os arquivos abertos se perdem, e o navegador só pergunta se houver alteração não salva. Abrir em aba nova (`target="_blank"` com `rel="noopener"`) resolve; combina com o sumário e as âncoras.
 
 ### 2026-11-17 — Tabelas: grade compartilhada (CSV + arrays do JSON), filtro por coluna, agrupar e vista de cards
 Pedido do dono, com a Mapoteca como referência. Raciocínio, achados de UX e fases em `meta/analises/261117-ANALISE-ux-tabelas-e-json.md` (decidida na DEC-013) — esta entrada só aponta para lá.

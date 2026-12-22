@@ -124,6 +124,19 @@ input, textarea, select {
   font-size: 0.875em;
   padding: 0;
 }
+.md-output .code-block { margin: 1em 0; background: #111110; border-radius: var(--radius-md); overflow: hidden; }
+.md-output .code-block pre { margin: 0; border-radius: 0; background: none; padding-top: 0.8em; }
+.md-output .code-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 4px 6px 4px 18px; min-height: 32px;
+  border-bottom: 1px solid #2A2A28;
+  font-family: var(--font-mono); font-size: 11px; color: #A8A69E;
+}
+.md-output .code-head button {
+  font-size: 12px; color: #D6D4CC; padding: 3px 10px;
+  border-radius: var(--radius-sm); border: 1px solid #3A3A38;
+}
+.md-output .code-head button:hover { background: #2A2A28; color: #fff; }
 .md-output table {
   width: 100%;
   border-collapse: collapse;
@@ -145,6 +158,18 @@ input, textarea, select {
 .md-output hr { border: none; border-top: 1px solid var(--border); margin: 2em 0; }
 .md-output img { max-width: 100%; border-radius: var(--radius-md); }
 .md-output input[type="checkbox"] { margin-right: 6px; }
+
+/* Cores do codigo (classes do highlight.js, postas pelo lowlight): Previa e Editar */
+.hljs-comment, .hljs-quote { color: #8F8D85; font-style: italic; }
+.hljs-keyword, .hljs-selector-tag, .hljs-literal, .hljs-meta .hljs-keyword { color: #C792EA; }
+.hljs-string, .hljs-regexp, .hljs-addition, .hljs-meta .hljs-string { color: #A5D6A0; }
+.hljs-number, .hljs-symbol, .hljs-bullet, .hljs-link { color: #F5A97F; }
+.hljs-title, .hljs-section, .hljs-selector-id, .hljs-selector-class { color: #82AAFF; }
+.hljs-attr, .hljs-attribute, .hljs-property, .hljs-variable, .hljs-template-variable { color: #7FDBCA; }
+.hljs-built_in, .hljs-type, .hljs-name, .hljs-class .hljs-title { color: #FFCB6B; }
+.hljs-meta, .hljs-deletion { color: #F28B82; }
+.hljs-emphasis { font-style: italic; }
+.hljs-strong { font-weight: 700; }
 
 /* Tiptap editor styles */
 .tiptap-editor .ProseMirror {

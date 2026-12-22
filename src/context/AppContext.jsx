@@ -2,6 +2,36 @@ import { createContext, useContext, useState, useCallback, useEffect, useRef } f
 
 const AppContext = createContext(null)
 
+/** Le um arquivo do disco e monta o objeto que o estado guarda. */
+async function readFile(file) {
+  const ext = file.name.split('.').pop().toLowerCase()
+  let content
+  let bom = false
+  if (ext === 'pdf') {
+    // PDF vira Blob URL (string): é o que o <iframe> do PdfViewer abre (DEC-012).
+    // Origem da regra (FIX-001): quando o PDF.js desenhava o PDF, o transfer do
+    // ArrayBuffer para o worker o DETACHAVA; guardar a URL, nunca o buffer, evita isso.
+    // closeFile revoga a URL — revogar antes de fechar deixa o iframe em branco.
+    const buf = await file.arrayBuffer()
+    const blob = new Blob([buf], { type: 'application/pdf' })
+    content = URL.createObjectURL(blob)
+  } else {
+    // Texto: decodifica os bytes a mao para saber se havia BOM UTF-8 (o Excel
+    // o poe no CSV). `file.text()` o descartava calado e o Salvar gravava sem
+    // ele (FIX-006). O BOM nao entra no `content` (os viewers nao o veem);
+    // `bom` o devolve no Salvar.
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    bom = bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF
+    content = new TextDecoder('utf-8').decode(bytes)
+  }
+
+  const id = `${file.name}-${Date.now()}`
+  return {
+    id, name: file.name, ext, content,
+    originalContent: content, isDirty: false, size: file.size, bom,
+  }
+}
+
 export function AppProvider({ children }) {
   const [files, setFiles] = useState([])
   const [activeId, setActiveId] = useState(null)
@@ -42,49 +72,34 @@ export function AppProvider({ children }) {
     return () => window.removeEventListener('beforeunload', onBeforeUnload)
   }, [anyDirty])
 
-  const openFile = useCallback(async (file) => {
-    const ext = file.name.split('.').pop().toLowerCase()
-    // Evita duplicata: se já aberto pelo mesmo nome, só foca
-    setFiles(prev => {
-      const existing = prev.find(f => f.name === file.name)
-      if (existing) { setActiveId(existing.id); return prev }
-      return prev
+  // Abre os arquivos escolhidos ou soltos e poe na frente o PRIMEIRO da lista
+  // (pedido do dono, FIX-007). Le todos antes de mexer na tela: cada um por si,
+  // ficava na frente o que terminasse de carregar por ultimo. Arquivo que ja
+  // esta aberto (mesmo nome) so vem para a frente, com as edicoes que tiver.
+  const openFiles = useCallback(async (list) => {
+    const batch = Array.from(list) // copia ja: o campo de arquivo e limpo logo depois
+    if (!batch.length) return
+    const results = await Promise.allSettled(batch.map(readFile))
+    const fresh = []
+    let firstId = null
+    results.forEach(({ value }) => {
+      if (!value) return
+      const open = [...filesRef.current, ...fresh].find(f => f.name === value.name)
+      if (!open) fresh.push(value)
+      else if (value.ext === 'pdf') URL.revokeObjectURL(value.content) // a copia lida nao vai ser usada
+      firstId ??= (open || value).id
     })
-
-    let content
-    let bom = false
-    if (ext === 'pdf') {
-      // PDF vira Blob URL (string): é o que o <iframe> do PdfViewer abre (DEC-012).
-      // Origem da regra (FIX-001): quando o PDF.js desenhava o PDF, o transfer do
-      // ArrayBuffer para o worker o DETACHAVA; guardar a URL, nunca o buffer, evita isso.
-      // closeFile revoga a URL — revogar antes de fechar deixa o iframe em branco.
-      const buf = await file.arrayBuffer()
-      const blob = new Blob([buf], { type: 'application/pdf' })
-      content = URL.createObjectURL(blob)
-    } else {
-      // Texto: decodifica os bytes a mao para saber se havia BOM UTF-8 (o Excel
-      // o poe no CSV). `file.text()` o descartava calado e o Salvar gravava sem
-      // ele (FIX-006). O BOM nao entra no `content` (os viewers nao o veem);
-      // `bom` o devolve no Salvar.
-      const bytes = new Uint8Array(await file.arrayBuffer())
-      bom = bytes[0] === 0xEF && bytes[1] === 0xBB && bytes[2] === 0xBF
-      content = new TextDecoder('utf-8').decode(bytes)
+    if (fresh.length) {
+      filesRef.current = [...filesRef.current, ...fresh]
+      setFiles(prev => [...prev, ...fresh])
+      setModes(prev => ({ ...prev, ...Object.fromEntries(fresh.map(f => [f.id, f.ext === 'md' ? 'preview' : 'view'])) }))
     }
-
-    const id = `${file.name}-${Date.now()}`
-    const fileObj = {
-      id, name: file.name, ext, content,
-      originalContent: content, isDirty: false, size: file.size, bom,
-    }
-
-    setFiles(prev => {
-      const exists = prev.find(f => f.name === file.name)
-      if (exists) return prev
-      return [...prev, fileObj]
-    })
-    setActiveId(id)
-    setModes(prev => ({ ...prev, [id]: ext === 'md' ? 'preview' : 'view' }))
+    if (firstId) setActiveId(firstId)
+    // Pasta solta, arquivo apagado ou sem permissao: avisa em vez de sumir calado
+    const failed = batch.filter((_, i) => results[i].status === 'rejected').map(f => f.name)
+    if (failed.length) window.alert(`Não deu para abrir: ${failed.join(', ')}`)
   }, [])
+  const openFile = useCallback((file) => openFiles([file]), [openFiles])
 
   const closeFile = useCallback((id) => {
     // Arquivo com alteracao nao salva: pergunta antes de descartar (analise
@@ -177,7 +192,7 @@ export function AppProvider({ children }) {
   return (
     <AppContext.Provider value={{
       files, activeId, activeFile, activeMode,
-      openFile, closeFile, updateContent, setMode, saveFile, setActiveId,
+      openFile, openFiles, closeFile, updateContent, setMode, saveFile, setActiveId,
       undo, redo, canUndo, canRedo, histVersion,
       getGridState, saveGridState,
     }}>

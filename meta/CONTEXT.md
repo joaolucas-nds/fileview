@@ -23,10 +23,11 @@ O projeto nasceu de uma análise de viabilidade (2026-05, ver HISTORY.md seção
 | Editor WYSIWYG | Tiptap v2 + extensões | ^2.10.3 | Engine ProseMirror, mesmo stack do Notion/Linear — DEC-002 |
 | Serialização MD↔Tiptap | `tiptap-markdown` | ^0.8.10 | Extensão community, cobre o caso sem custo — DEC-002 |
 | Renderização MD (view-only) | `marked` | ^13.0.3 | GFM ativado |
+| Limpeza do HTML do MD | `dompurify` | ^3.5.2 | Todo HTML da Prévia passa por ele antes da tela — DEC-018 |
 | PDF | visualizador nativo do navegador (`<iframe>` com a Blob URL) | — | Desde 0.1.8 (DEC-012): zoom, busca, seleção de texto e impressão vêm do navegador. Até 0.1.7 era `pdfjs-dist` desenhando em canvas. Só leitura, DEC-004 |
 | CSV | `papaparse` | ^5.4.1 | Parser mais robusto do JS, zero dependências |
 | Tabela (lógica) | `@tanstack/react-table` | 8.21.3 | Headless: ordenar (em níveis), filtrar e facetas (desde 0.1.14); agrupar é nosso, `grid/group.js`; o visual é nosso — DEC-013 |
-| Syntax highlight | `lowlight` | (via Tiptap) | Dentro dos code blocks do editor MD |
+| Syntax highlight | `lowlight` | (via Tiptap) | Nos blocos de código do editor MD e, desde 0.1.19, da Prévia (cores em `App.css`, classes `.hljs-*`) |
 | Ícones | `lucide-react` | ^0.462.0 **fixado** | Versões novas renomeiam ícones — armadilha #4 |
 | Fontes | Outfit (UI) + Space Mono (código) | via Google Fonts | — |
 | Deploy | GitHub Pages via GitHub Actions | Node 24 no runner | `npm run build` → `dist/` → Actions publica — DEC-007 |
@@ -34,7 +35,7 @@ O projeto nasceu de uma análise de viabilidade (2026-05, ver HISTORY.md seção
 `devDependencies`: `@vitejs/plugin-react` ^4.3.1, `vite` ^5.4.10.
 
 ## Build e validação (a rede deste projeto)
-- **Rede automática:** `npm run build` (Vite) — devolve código de saída; é a única. **Suíte de testes no repositório: nenhuma ainda.** O chat tem uma bateria jsdom fora do Git, em `../testes-jsdom-chat/` (`preparar.sh` monta, `rodar.sh` roda; 237 verificações em 2026-12-22, com a fase 4).
+- **Rede automática:** `npm run build` (Vite) — devolve código de saída; é a única. **Suíte de testes no repositório: nenhuma ainda.** O chat tem uma bateria jsdom fora do Git, em `../testes-jsdom-chat/` (`preparar.sh` monta, `rodar.sh` roda; 261 verificações em 2026-12-22, com a 0.1.19).
 - **Linha de base:** nenhuma.
 - **Na tela, pelo dono:** o roteiro que o chat entrega junto de cada WO de código — cada item diz o que se vê quando está certo. Arquivos de teste prontos em `../261112-roteiro-teste/` (fora do repo).
 - **O que o ambiente do chat não roda:** a interface (navegador) e o `npm run build` do repo (o `node_modules` é do Windows). No lugar: o chat simula a WO numa cópia a partir do texto dela, confere a sintaxe JSX com um esbuild instalado na VM e roda a lógica pura em node; o build de verdade é do Code.
@@ -102,7 +103,8 @@ fileview/
     │   ├── DropZone.jsx                  # tela de boas-vindas quando nenhum arquivo está aberto (drag-and-drop + click)
     │   └── ViewerRouter.jsx               # decide viewer/editor por `ext` + `mode`, via React.lazy + Suspense
     ├── viewers/
-    │   ├── MarkdownViewer.jsx              # marked → dangerouslySetInnerHTML numa div .md-output; read-only
+    │   ├── MarkdownViewer.jsx              # HTML do renderMarkdown.js numa div .md-output; o clique do «Copiar»; read-only
+    │   ├── renderMarkdown.js               # marked + cores (lowlight) + DOMPurify → HTML limpo; o ÚNICO caminho de Markdown para a tela (DEC-018)
     │   ├── JsonViewer.jsx                    # O ARQUIVO MAIS COMPLEXO do projeto — árvore + FormView completo (ver seção dedicada)
     │   ├── CsvViewer.jsx                       # CSV: parse/serialize no formato original, barra (filtro, + Linha, Desfazer); a tabela é o DataGrid
     │   └── PdfViewer.jsx                         # <iframe> com a Blob URL — o navegador renderiza (DEC-012); sem biblioteca de PDF
@@ -129,7 +131,7 @@ fileview/
 - `gridStateRef` — ref (não estado) com a ordem, os filtros, a busca e o agrupamento de cada grade, por arquivo aberto (D3, DEC-015, desde 0.1.14). Chave = `${id}|csv` no CSV e `${id}|<caminho da seção em JSON>` no JSON. Exposto por `getGridState(chave)` (a grade lê só ao montar — ela remonta a cada aba, FIX-003) e `saveGridState(chave, parcial)` (mescla). `closeFile` apaga as chaves do arquivo; recarregar a página perde tudo (fora de escopo na spec 261130).
 
 **Funções expostas via Context (todas memoizadas com `useCallback`):**
-- `openFile(file: File)` — assíncrona. Detecta duplicata por `name` (se já aberto, só troca `activeId`, não duplica). Para `.pdf`: `file.arrayBuffer()` → `new Blob([buf], {type:'application/pdf'})` → `URL.createObjectURL(blob)` vira `content`. Para tudo mais: `file.text()`. Cria o objeto, adiciona a `files`, seta `activeId`, e define o modo inicial em `modes` (`'preview'` se `.md`, senão `'view'`).
+- `openFiles(lista)` — assíncrona (desde 0.1.19, FIX-007). Lê todos (`readFile`: PDF vira Blob URL; texto, bytes + BOM) e só então mexe no estado, de uma vez: os novos entram na ordem da lista, o de nome já aberto não duplica nem troca o conteúdo, e o **primeiro da lista** fica na frente. Modo inicial `'preview'` se `.md`, senão `'view'`. O que não deu para ler vira um aviso. `openFile(file)` = `openFiles([file])`. Quem trata o soltar dentro do App chama `stopPropagation` — o App também ouve, e abriria duas vezes.
 - `closeFile(id)` — remove o arquivo do array. **Se for PDF, chama `URL.revokeObjectURL(content)` antes** — senão a Blob URL vaza memória permanentemente (o browser nunca libera sozinho). Reatribui `activeId` para o vizinho (arquivo anterior no array, ou o primeiro se era o primeiro).
 - `updateContent(id, newContent)` — usado por TODOS os editors/viewers editáveis. Atualiza `content` e recalcula `isDirty` na mesma chamada.
 - `saveFile(id)` — cria um `Blob` do `content` atual, gera URL temporária, dispara `<a download>` clicado via JS, revoga a URL, e marca `isDirty: false` + `originalContent: content` (o arquivo "salvo" vira o novo baseline). PDFs não têm save (são read-only, DEC-004) — a função retorna cedo se `file.ext === 'pdf'`.
@@ -248,6 +250,7 @@ O ASU (patches `.yaml`) foi usado de 2026-06-27 a 2026-11-07 e está desligado; 
 
 ## 📁 Arquivos Críticos (não mexer sem contexto)
 > Conhecimento estável — veio do STATUS em 2026-11-10.
+- `src/viewers/renderMarkdown.js` — a limpeza (DOMPurify) é o ÚLTIMO passo, sobre o HTML inteiro; nada de HTML do arquivo vai para a tela por outro caminho (DEC-018).
 - `src/context/AppContext.jsx` — estado global; PDFs devem ser Blob URL, nunca ArrayBuffer.
 - `src/editors/MarkdownEditor.jsx` — configuração Tiptap; `StarterKit.configure({ codeBlock: false })` obrigatório.
 - `src/App.css` — todas as CSS vars e classes `.md-output`/`.tiptap-editor`; mudança reflete em tudo.

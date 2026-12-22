@@ -6,7 +6,8 @@
 ---
 
 ## Versão Atual
-**[0.1.18]** — 2026-12-22 — Fase 4 da grade (DEC-017): agrupar em até 3 níveis na linha «Agrupar:» ou no ▾, totais por coluna numérica (soma, média, mín, máx) na linha de grupo e em «Total geral», «Só totais», editar a coluna agrupada leva a linha ao grupo novo; guardado por arquivo aberto. **Escrita e testada pelo chat; falta a wo0020 (build e publicação) e a conferência na tela pelo dono.**
+**[0.1.19]** — 2026-12-22 — Abrir arquivo deixa na frente o primeiro da lista, inclusive um que já estava aberto (FIX-007); bloco de código do Markdown com «Copiar», nome da linguagem e cores; HTML do `.md` limpo, sem script (DEC-018). **Escrita e testada pelo chat; falta a wo0021 (build e publicação) e a conferência na tela pelo dono.**
+**[0.1.18]** — 2026-12-22 — Fase 4 da grade (DEC-017): agrupar em até 3 níveis na linha «Agrupar:» ou no ▾, totais por coluna numérica (soma, média, mín, máx) na linha de grupo e em «Total geral», «Só totais», editar a coluna agrupada leva a linha ao grupo novo; guardado por arquivo aberto. Build verde (`e774320`, wo0020); **falta a conferência na tela pelo dono** (roteiro de 14 itens).
 **[0.1.17]** — 2026-12-02 — Fase 3b da grade (DEC-015): aba «Padrões» no ▾ de coluna de texto (`aço`, `aço*`, `*terra`, `*metal*`, palavra a palavra, sem acento e sem caixa, três estados — o neutro fica guardado sem filtrar) e aba «Faixa» em coluna numérica (≥ e ≤); chips com padrões e faixa; número em formato pt-BR (`10,5`, `1.234,56`) vale na faixa e na ordenação. Build verde (`f03fb68`); **conferido na tela pelo dono em 2026-12-02: 7/7 ok** `[relatado pelo dono]`. Fase 3 da grade fechada.
 **[0.1.16]** — 2026-12-01 — CSV separado por `;` (padrão do Excel em pt-BR) e tab regravados com o mesmo separador; arquivo de texto com BOM UTF-8 (CSV do Excel, JSON...) salva com o BOM (FIX-006). Build verde (`5eb0c27`); **conferido na tela pelo dono em 2026-12-01: 5/5 ok** `[relatado pelo dono]`.
 **[0.1.15]** — 2026-12-01 — Abas: clique do meio na aba e no item da Sidebar fecha o arquivo (arquivo não salvo pede a mesma confirmação do ✕). Build verde (`85280b9`); **conferido na tela pelo dono em 2026-12-01: 4/4 ok** `[relatado pelo dono]`.
@@ -22,7 +23,7 @@
 **[0.1.5]** — 2026-07-07 — JSON Formulário: edição inline no `RowDetailModal` e nas células do `ArrayTable`. **Confirmado aplicado** (conferido no disco: `JsonViewer.jsx` bate com o `260707-asu0002.yaml`).
 
 ## ✅ Funcionando
-- **Markdown:** preview renderizado (igual ao Claude), editor WYSIWYG Tiptap completo (toolbar + BubbleMenu ao selecionar texto), modo fonte (textarea dark)
+- **Markdown:** preview renderizado (igual ao Claude), editor WYSIWYG Tiptap completo (toolbar + BubbleMenu ao selecionar texto), modo fonte (textarea dark); bloco de código com cores, nome da linguagem e «Copiar» na Prévia; HTML do arquivo limpo (sem script)
 - **JSON — Árvore:** árvore recursiva colapsável, cores por tipo de dado, edição inline de valores folha (double-click + Enter/Esc), formatar/minificar
 - **JSON — Formulário:** chaves de 1º nível viram cards/tabs/painel; arrays de objetos viram tabela no `DataGrid` (o mesmo do CSV, desde 0.1.13): sem paginação, rola por dentro com o cabeçalho preso, ordena pelo cabeçalho, célula selecionada com teclado, edição com validação de tipo (inválido deixa o campo aberto, borda vermelha); **o nº da linha (ou Shift+Enter) abre o `RowDetailModal` com o registro completo, também editável** (textarea para string, input para number/boolean/null); campos primitivos (Cards/Tabs/Painel) editáveis com duplo clique; toda edição grava pelo índice ORIGINAL da linha; sub-switcher `Cards | Tabs | Painel` persistido em localStorage; cards de tabela ocupam a largura total da grade
 - **CSV:** tabela no `DataGrid` (o mesmo do JSON): cabeçalho preso, largura de coluna fixa, célula selecionada com teclado (setas, Enter/F2/digitar edita, Enter grava e desce, Tab avança, Delete limpa), ordenação em até 3 níveis (Shift+clique), filtro por coluna no ▾ (valores com contagem, padrões, faixa ≥ ≤) com chips, busca sem acento, + Linha, lixeira com Desfazer, linha editada fica à vista, agrupar em até 3 níveis com totais e «Só totais»; filtros, busca e ordem guardados por arquivo aberto; regrava no formato do arquivo (separador, fim de linha, quebra final, BOM). Vale para a tabela do JSON o que é da grade (filtro, busca, níveis, grupos e totais)
@@ -38,15 +39,15 @@
 
 ## 🔧 Em Progresso
 - **Alarme do método C (DEC-016):** erros que chegaram a um commit — 0 por WO, 0 por bloco; WOs paradas seguidas por conteúdo — 0. Um erro que chegue a commit, ou duas paradas seguidas, suspende o método: a WO seguinte vai na forma «edições» e o dono decide.
-- **0.1.18 (fase 4):** aplicar a wo0020 e fazer o roteiro do dono (14 itens, entregue no chat em 2026-12-22). A carga de 50 mil linhas agrupadas só o roteiro responde: o navegador do ambiente do chat não tem memória para ela.
+- **0.1.19:** aplicar a wo0021 e fazer o roteiro do dono (8 itens, entregue no chat em 2026-12-22).
+- **0.1.18 (fase 4):** publicada; falta o roteiro do dono (14 itens, entregue no chat em 2026-12-22). A carga de 50 mil linhas agrupadas só o roteiro responde: o navegador do ambiente do chat não tem memória para ela.
 - **Volta atrás combinada:** se o visual nativo do PDF não agradar, a opção C (abrir o PDF numa aba nova do navegador) está registrada em IDEAS → Adiadas.
 
 ## ❌ Quebrado / Com Problema
-- **Reabrir um arquivo que já está aberto deixa a tela sem arquivo** (volta para «Arraste arquivos»; os abertos continuam na barra lateral). Causa: `openFile` foca o existente e, no fim, aponta o `activeId` para um id novo que não entrou na lista. Reproduzido 5/5 no Chrome `[medido pelo chat em 2026-12-22]`. Junto: vários de uma vez → fica na frente o que carrega por último, não o primeiro (pedido do dono).
-- **HTML dentro de um `.md` executa script** na Prévia (`<img onerror=...>` rodou no Chrome `[medido pelo chat em 2026-12-22]`): o `marked` não limpa o HTML e a página usa `dangerouslySetInnerHTML`. Só importa ao abrir `.md` de terceiros. Conserto provável: sanitizar (DOMPurify).
+- Nenhum bug conhecido no produto (os dois de 2026-12-22 saíram na 0.1.19: FIX-007 e DEC-018).
 
 ## 📋 Backlog (curto prazo — itens acionáveis)
-- [ ] **0.1.19 — pedidos do dono de 2026-12-22 (nota `261222-1118.txt`):** (1) arquivo recém-aberto fica na frente; vários de uma vez → o primeiro da lista; (2) botão de copiar em cada bloco de código da Prévia do MD. Mais os dois itens de «Quebrado». Depois da wo0020.
+- [ ] **Dependências com aviso de segurança:** `npm audit --omit=dev` acusa 5 (Tiptap, prosemirror-view — colar conteúdo malicioso no Editar —, markdown-it, linkify-it e papaparse — lentidão com arquivo malicioso) `[medido pelo chat em 2026-12-22]`. Já existiam antes da 0.1.19. Atualizar dentro da mesma versão maior e refazer os testes do editor e do CSV.
 - [ ] **Busca Ctrl+F no SourceEditor** — highlight de ocorrências no textarea.
 - [ ] **Tooltips customizados** na toolbar do editor MD.
 - [ ] **Fase 5 da grade (DEC-013):** vista de cards para arrays de objetos do JSON. Precisa de spec. Só depois da 0.1.18 conferida.
@@ -55,6 +56,8 @@
 - [ ] **Atualizar o `README.md` e decidir a versão do `package.json`** — README sem o modo Formulário, edição inline e Tab do CSV; `package.json` ainda em `0.1.0` (a versão do produto é a do topo do CHANGELOG). Decidir se a versão do package acompanha o CHANGELOG.
 
 ## 💬 Última conversa
+**2026-12-22 (chat, conversa 2, wo0021)** — wo0020 conferida (`e774320`, 14 caminhos = inventário + a WO). 0.1.19 escrita: abrir arquivo, bloco de código e HTML limpo; 24 verificações novas (falham no código de antes) + regressão 237/237, e conferida num Chrome real. Próximo: aplicar a wo0021 e os roteiros da 0.1.18 e da 0.1.19.
+
 **2026-12-22 (chat, conversa 2, wo0020)** — Bloco da transferência conferido (`6c53c33`). Fase 4 escrita: motor próprio (`grid/group.js`), 75 verificações novas + regressão 162/162, e conferida pelo chat num Chrome real (foco, alturas, `Ctrl+Z`). A 1ª tentativa do Code não achou a WO (a ponte do chat caiu e o zip não foi extraído; não é parada por conteúdo): o chat gravou na pasta depois. Nota do dono absorvida: abrir arquivo e copiar bloco de código (Backlog, 0.1.19). Próximo: aplicar a wo0020 e o roteiro da 0.1.18.
 
 **2026-12-22 (chat, wo0019)** — Merge do KCM v1.173.0 (delta pequeno: a regra de `.claude/` e a leitura do painel pela ferramenta do Projeto; as Instruções não mudaram, nada a colar no painel). Fase 4 decidida pelo dono (DEC-017). wo0019 aplicada (`40c49b7`, 14 caminhos = inventário + a WO): merge fechado, alarme do método C zerado. Conversa transferida: `../261222-HANDOFF-BRIEF.md`. Próximo: código da fase 4 (`wo0020`).

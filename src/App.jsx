@@ -59,7 +59,7 @@ function FileTab({ file }) {
 }
 
 function Inner() {
-  const { files, activeFile, activeMode, setMode, saveFile, openFile, undo, redo, canUndo, canRedo } = useApp()
+  const { files, activeFile, activeMode, setMode, saveFile, openFiles, undo, redo, canUndo, canRedo } = useApp()
 
   // Desfazer do ARQUIVO (spec 261123, fase 2a). Fora no Markdown em modo
   // Editar: o Tiptap tem desfazer proprio e so rele o conteudo ao trocar de
@@ -89,7 +89,7 @@ function Inner() {
 
   const handleDrop = (e) => {
     e.preventDefault()
-    Array.from(e.dataTransfer.files).forEach(openFile)
+    openFiles(e.dataTransfer.files)
   }
 
   const mdModes = [

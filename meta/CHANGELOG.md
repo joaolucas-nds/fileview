@@ -10,6 +10,24 @@
 
 ---
 
+## [0.1.19] — 2026-12-22
+### Adicionado
+- **Markdown — copiar o bloco de código:** cada bloco da Prévia tem uma barra com o nome da linguagem e o botão «Copiar», que leva o bloco inteiro para a área de transferência.
+- **Markdown — cores no código:** na Prévia e no Editar, para as linguagens mais comuns (js, ts, python, json, bash, sql, css, html…). Linguagem desconhecida ou bloco sem linguagem fica sem cores na Prévia.
+
+### Modificado
+- **Abrir vários arquivos de uma vez** deixa na frente o primeiro da lista (antes, o que terminasse de carregar por último), e as abas seguem a ordem da lista.
+
+### Corrigido
+- **Reabrir um arquivo que já está aberto** deixava a tela sem arquivo. Agora ele vem para a frente, com as edições que tiver.
+- **Fechar um arquivo e abrir o mesmo de novo pelo botão** não fazia nada.
+- **Arquivo que não dá para ler** (uma pasta solta, por exemplo) avisa em vez de sumir calado.
+
+### Segurança
+- **HTML dentro de um `.md`** não executa mais script na Prévia. Saem também `<iframe>`, `<style>` e `<form>`; o resto do HTML (cores, `<details>`, `<kbd>`, imagens) continua.
+
+---
+
 ## [0.1.18] — 2026-12-22
 ### Adicionado
 - **Grade (CSV e JSON) — agrupar:** a linha «Agrupar:», sempre à vista acima da tabela, agrupa por até 3 colunas; dá para fazer o mesmo no ▾ da coluna («Agrupar por esta coluna»). Cada grupo é uma linha com o valor e a contagem; clique recolhe ou abre, Alt+clique faz o nível inteiro, e há «Recolher tudo» e «Expandir tudo». Clique na pílula troca a coluna ou a ordem dos grupos (crescente, decrescente, mais linhas primeiro).

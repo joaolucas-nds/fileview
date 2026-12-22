@@ -357,6 +357,27 @@ A linha «à vista» da fase 3 (D2 da DEC-015) continua valendo para o filtro; c
 
 ---
 
+## DEC-018 — Prévia do Markdown: HTML limpo pelo DOMPurify e bloco de código com cores e «Copiar»
+**Data:** 2026-12-22 · **Status:** aceita
+
+### Contexto
+O dono pediu o botão de copiar no bloco de código e as cores (nota `261222-1118.txt` e o chat de 2026-12-22). Ao mexer ali, o chat mediu que HTML cru num `.md` executava script (`<img onerror=...>` rodou no Chrome): o `marked` não limpa o HTML, e a Prévia usa `dangerouslySetInnerHTML`. O dono aprovou corrigir junto.
+
+### Decisão
+1. Todo Markdown vai para a tela por `renderMarkdown.js`: `marked` → cores → **DOMPurify por último**, sobre o HTML inteiro.
+2. Além do padrão do DOMPurify (script, `on*`, `javascript:`, iframe), saem `<style>` e `<form>`. O atributo `style` fica: o dono pode usar cor em `<span>`.
+3. Cores pelo `lowlight`, que já estava no projeto. Sem linguagem declarada, sem cores: adivinhar erra. Bloco acima de 100 mil caracteres também fica sem.
+
+### Alternativas consideradas
+- **Desligar o HTML no `marked`** — perderia `<details>`, `<kbd>`, imagem com largura, comuns em README.
+- **Filtro próprio** — lista de bloqueio caseira é onde esse tipo de falha volta.
+- **Highlight.js ou Shiki direto** — segunda biblioteca para o que o `lowlight` já faz.
+
+### Consequências
+Uma dependência nova (`dompurify`, cerca de 13 KB comprimidos). `<iframe>` (vídeo do YouTube, por exemplo) não aparece mais na Prévia, como no GitHub.
+
+---
+
 ## FIX-001 — PDF: ArrayBuffer detachado ao remontar o viewer
 **Data:** 2026-06-05 · **Status:** resolvida
 
@@ -421,3 +442,14 @@ A linha «à vista» da fase 3 (D2 da DEC-015) continua valendo para o filtro; c
 - **Solução:** o `CsvViewer` guarda `meta.delimiter` e o passa ao `unparse`. O `openFile` lê os bytes, marca `bom` quando começam com `EF BB BF` e decodifica com `TextDecoder`; o BOM fica FORA do `content` (os viewers e o `JSON.parse` não o veem) e o `saveFile` o põe de volta. O bug quebrava a regra da DEC-013 (arquivo volta no formato original); agora ela vale também para o separador e o BOM.
 - **Lição:** «formato original» tem mais dimensões do que as que se mediu primeiro (fim de linha, recuo, quebra final): separador e BOM também. E o navegador apaga o BOM sem avisar — ausência dele no `content` não prova que o arquivo não o tinha.
 - **Arquivos:** `src/context/AppContext.jsx`, `src/viewers/CsvViewer.jsx`
+
+---
+
+## FIX-007 — Abrir arquivo: reabrir um já aberto deixava a tela vazia, e a frente ficava com o último a carregar
+**Data:** 2026-12-22 · **Status:** resolvida
+
+- **Sintoma:** `[medido pelo chat em 2026-12-22, Chrome]` soltar ou escolher um arquivo que já estava aberto voltava para «Arraste arquivos» (5 de 5). Com vários de uma vez, ficava na frente o que terminasse de carregar por último.
+- **Causa raiz:** o `openFile` cuidava de um arquivo por vez e no fim fazia `setActiveId` com um id novo, mesmo quando o arquivo não entrava na lista por já existir. Cada arquivo do lote disputava a frente. Junto: a `DropZone` e o rodapé da Sidebar tratavam o soltar e o deixavam subir até o App, que abria tudo de novo; e o campo de arquivo guardava a escolha anterior, então escolher o mesmo arquivo não disparava nada.
+- **Solução:** `openFiles(lista)` lê tudo, resolve quem é novo e quem já existe, e mexe no estado uma vez só, com o primeiro da lista na frente. `stopPropagation` nos dois alvos internos; o campo é limpo depois de usado.
+- **Lição:** id que vai para «ativo» tem de sair da lista, nunca de um objeto que talvez não entre nela. Várias operações assíncronas que escrevem no mesmo estado pedem um só escritor.
+- **Arquivos:** `src/context/AppContext.jsx`, `src/App.jsx`, `src/components/Sidebar.jsx`, `src/components/DropZone.jsx`
