@@ -1,7 +1,7 @@
 # SPEC — Fase 4 da grade de dados: agrupar em níveis com totais
 
 > **Origem:** DEC-013 (fase 4) e `meta/analises/261117-ANALISE-ux-tabelas-e-json.md` (M5 — agrupar; e a pergunta da linha «Escopo» sobre onde guardar a configuração). ROADMAP, linha «Fase 4».
-> **Status:** EM DISCUSSÃO (2026-12-02) — aguarda o dono nas decisões D1–D5. Depois: DEC-017 e a WO.
+> **Status:** DECIDIDA (2026-12-22) — o dono escolheu as cinco recomendações (D1 a, D2 a, D3 a, D4 a, D5 a; DEC-017). Próximo: a WO (`wo0020`).
 > **Vale para:** o `DataGrid` — CSV e arrays de objetos do JSON de uma vez.
 > **Referência lida em 2026-12-02:** Mapoteca `src/lib/views/grouping.ts` (agrupar puro: lista plana de grupo/linha, até 3 níveis, grupos por valor ou por tamanho, recolhidos por chave), `src/lib/components/GroupSortBar.svelte` (linha fixa «Agrupar · Ordenar» com uma pílula por nível; «Só totais») e `DataTable.svelte` (linha de grupo da mesma altura das outras; clique recolhe/expande, Alt+clique faz o nível inteiro; «agrupar por esta» no menu da coluna; até 3 níveis).
 
@@ -21,7 +21,7 @@ Com o filtro da fase 3 dá para achar linhas, mas não para RESUMIR: «quantas l
 - [ ] Trocar de aba de arquivo e voltar mantém os grupos e o que estava recolhido: **D5**.
 - [ ] Nada do que a fase 2 e a fase 3 conferiram muda: edição pelo índice original (FIX-002), Tab/Enter na ordem VISÍVEL (pulam as linhas de grupo), larguras fixas, + Linha, lixeira + Desfazer, Ctrl+Z do arquivo, formato do arquivo, filtro por valores/padrões/faixa, chips, níveis de ordenação, linha à vista.
 
-## Decisões a tomar (o dono escolhe; a recomendação vem primeiro)
+## Decisões do dono (a recomendação, primeira de cada uma, foi a escolhida nas cinco — DEC-017)
 
 **D1 — Onde se escolhe o agrupamento.**
 - **Recomendado: (a) uma linha fixa «Agrupar:» na barra da grade, sempre à vista, com uma pílula por nível**, mais «Agrupar por esta coluna» dentro do ▾ de cada coluna. A pílula mostra a coluna e a ordem dos grupos (↑ ↓ · por quantidade); clique nela troca, ✕ tira, e um «+» acrescenta o próximo nível. Na Mapoteca a linha nunca aparece nem some, para a tabela não pular quando se liga um grupo, e quem olha sabe por que a lista está agrupada. Custo: no CSV a barra da grade passa a ficar sempre visível (hoje só aparece com filtro ligado), uma linha a mais de altura.

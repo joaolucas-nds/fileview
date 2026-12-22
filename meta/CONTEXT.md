@@ -248,7 +248,7 @@ O ASU (patches `.yaml`) foi usado de 2026-06-27 a 2026-11-07 e está desligado; 
 - `vite.config.js` — `base: './'` obrigatório para GitHub Pages; não remover.
 - `.github/workflows/deploy.yml` — pipeline de deploy automático; node-version 24; não remover. Push na `main` = produção.
 - `meta/CEREBRO.md` — regras de comportamento; qualquer atualização do kit deve ser mesclada aqui, não sobrescrita.
-- `.claude/settings.json` — permissões do Code; o Code não edita o próprio settings (o chat entrega inteiro).
+- `.claude/` (`settings.json` e skills) — governa o Code. Nem o Code nem o chat gravam ali: o chat deixa o arquivo inteiro na pasta-pai (`AAMMDD-<nome>`), o dono copia com `copy /Y`, e a WO confere o `sha1` e versiona (regra do kit desde a v1.173.0).
 
 ## Contexto de Produto
 - **Usuário-alvo:** desenvolvedor solo (o autor deste projeto) que lida com `.md`, `.json`, `.csv`, configs no dia a dia e quer uma experiência visual melhor que abrir esses arquivos crus no VS Code.

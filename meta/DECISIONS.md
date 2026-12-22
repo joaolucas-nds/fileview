@@ -333,6 +333,30 @@ Mudança só de documento vira bloco de git que o dono cola no CMD. O STATUS gan
 
 ---
 
+## DEC-017 — Fase 4 da grade: agrupar em até 3 níveis, com totais escolhidos por coluna
+**Data:** 2026-12-22 · **Status:** aceita (fase 4 da DEC-013; spec `meta/specs/261202-grade-de-dados-fase4.md`)
+
+### Contexto
+O filtro da fase 3 acha linhas, mas não resume («quanto soma o valor por cidade?»). A referência é a Mapoteca (`grouping.ts`, `GroupSortBar.svelte`, `DataTable.svelte`). Cinco pontos mudavam o que o dono vê; ele escolheu as cinco recomendações em 2026-12-22: «Fase 4: D1 a, D2 a, D3 a, D4 a, D5 a» `[relatado pelo dono, no chat]`.
+
+### Decisão
+1. **D1:** linha fixa «Agrupar:» na barra da grade, com uma pílula por nível, mais «Agrupar por esta coluna» no ▾. No CSV a barra passa a ficar sempre visível.
+2. **D2:** contagem sempre; em coluna numérica, um total escolhido no ▾ dela (nenhum · soma · média · mín · máx), começando em «nenhum», mostrado na linha de grupo e numa linha «Total geral» no pé.
+3. **D3:** editar uma coluna de agrupamento leva a linha para o grupo novo; o grupo de destino abre e a seleção vai junto.
+4. **D4:** modo «Só totais», que esconde as linhas de dados.
+5. **D5:** agrupamento, recolhidos e totais guardados por arquivo aberto, em memória, até fechar — a mesma regra dos filtros (DEC-015, D3).
+
+### Alternativas consideradas
+- **Agrupar só pelo ▾, com chip** — não gasta altura, mas a tabela pula ao ligar o primeiro grupo e a ordem dos níveis fica escondida.
+- **Soma automática em toda coluna numérica** — soma também o `id`. **Só a contagem** — não responde «quanto soma».
+- **Linha editada fica no grupo antigo, com o ponto âmbar** — a contagem e o total mentiriam. **Bloquear a edição da coluna agrupada** — obriga a desagrupar para corrigir um valor.
+- **Lembrar depois de recarregar, pelo nome do arquivo** — arquivos de mesmo nome dividiriam o agrupamento, e o filtro continuaria sumindo: duas regras para o mesmo estado.
+
+### Consequências
+A linha «à vista» da fase 3 (D2 da DEC-015) continua valendo para o filtro; com grupos ligados, quem decide o LUGAR da linha é o valor dela. O total usa o `parseNum` do motor (`10,5` conta como número). O teto de 500 valores diferentes para agrupar é estimativa: a WO mede e ajusta.
+
+---
+
 ## FIX-001 — PDF: ArrayBuffer detachado ao remontar o viewer
 **Data:** 2026-06-05 · **Status:** resolvida
 

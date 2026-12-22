@@ -33,7 +33,7 @@
 - **Drop global:** arrastar arquivo em qualquer parte da tela
 - **Outros formatos:** .yaml, .yml, .xml, .svg, .txt, .env, .toml, .log abrem em SourceEditor (textarea dark editável)
 - **Salvar:** botão "Salvar ↓" aparece quando `isDirty`; dispara download do arquivo
-- **Sistema de documentação (meta/) — modo Code desde 2026-11-10 (DEC-011), método C desde 2026-12-01 (DEC-016):** CEREBRO.md (base KCM v1.172.0) + 10 docs + `SPEC.md` + `workorders/` + logs; `CLAUDE.md`, `.claude/` (skills `/apply-wo`, `/wrap`, `/sondar`) e `INSTRUCOES-DO-PROJETO.md` na raiz. ASU desligado.
+- **Sistema de documentação (meta/) — modo Code desde 2026-11-10 (DEC-011), método C desde 2026-12-01 (DEC-016):** CEREBRO.md (base KCM v1.173.0) + 10 docs + `SPEC.md` + `workorders/` + logs; `CLAUDE.md`, `.claude/` (skills `/apply-wo`, `/wrap`, `/sondar`) e `INSTRUCOES-DO-PROJETO.md` na raiz. ASU desligado.
 
 ## 🔧 Em Progresso
 - **Alarme do método C (DEC-016):** erros que chegaram a um commit — 0 por WO, 0 por bloco; WOs paradas seguidas por conteúdo — 0. Um erro que chegue a commit, ou duas paradas seguidas, suspende o método: a WO seguinte vai na forma «edições» e o dono decide.
@@ -45,11 +45,13 @@
 ## 📋 Backlog (curto prazo — itens acionáveis)
 - [ ] **Busca Ctrl+F no SourceEditor** — highlight de ocorrências no textarea.
 - [ ] **Tooltips customizados** na toolbar do editor MD.
-- [ ] **Fase 4 da grade (DEC-013):** agrupar (até 3 níveis) com totais. Spec `meta/specs/261202-grade-de-dados-fase4.md` escrita em 2026-12-02 — **esperando o dono nas decisões D1–D5** (onde se agrupa, que totais, editar com grupos, «Só totais», quanto tempo fica guardado). Depois: DEC-017 e a WO.
+- [ ] **Fase 4 da grade (DEC-013, DEC-017):** agrupar (até 3 níveis) com totais. Spec `meta/specs/261202-grade-de-dados-fase4.md` DECIDIDA em 2026-12-22 (D1–D5, todas a recomendação «a»). Próximo: o código e a WO (`wo0020`), escritos pelo chat com teste jsdom e medição com 50 mil linhas.
 - [ ] **Confirmar o titular do `LICENSE` (MIT):** hoje `Copyright (c) 2026 joaolucas-nds` (o dono do remoto) — `[não confirmado pelo dono]`; se for outro nome, troca de uma linha.
-- [ ] **Atualizar o `README.md` e decidir a versão do `package.json`** — README sem o modo Formulário, edição inline e Tab do CSV; `package.json` ainda em `0.1.0` (CHANGELOG está em 0.1.8). Decidir se a versão do package acompanha o CHANGELOG.
+- [ ] **Atualizar o `README.md` e decidir a versão do `package.json`** — README sem o modo Formulário, edição inline e Tab do CSV; `package.json` ainda em `0.1.0` (a versão do produto é a do topo do CHANGELOG). Decidir se a versão do package acompanha o CHANGELOG.
 
 ## 💬 Última conversa
+**2026-12-22 (chat, wo0019)** — Merge do KCM v1.173.0 (delta pequeno: a regra de `.claude/` e a leitura do painel pela ferramenta do Projeto; as Instruções não mudaram, nada a colar no painel). Fase 4 decidida pelo dono (DEC-017). Próximo: código da fase 4 (`wo0020`).
+
 **2026-12-02 (chat, wo0018)** — Bloco do registro da 0.1.16 conferido (`484b258`). Fase 3b escrita e testada pelo chat: motor 20/20, tela 26/26 (os dois falham contra o código de antes); regressão 65/65, 23/23, 6/6, 10/10, 12/12. wo0018 aplicada (`f03fb68`, build verde, 9 caminhos = inventário + a WO) e roteiro 7/7 `[relatado pelo dono]`: fase 3 fechada. Próximo: spec da fase 4.
 
 **2026-12-01 (chat, wo0017)** — Bloco do fechamento do merge conferido (`5e3463c`). Conserto do CSV com `;` e do BOM (FIX-006): o BOM se perdia na ABERTURA (`file.text()`), não no Papa como o STATUS dizia. Teste do chat 10/10 + regressão 65/65, 23/23, 6/6, 12/12. wo0017 aplicada (`5eb0c27`, build verde, 8 caminhos = inventário + a WO) e roteiro 5/5 `[relatado pelo dono]`. Alarme do método C segue zerado. Próximo: a 3b.
