@@ -34,7 +34,7 @@ O projeto nasceu de uma análise de viabilidade (2026-05, ver HISTORY.md seção
 `devDependencies`: `@vitejs/plugin-react` ^4.3.1, `vite` ^5.4.10.
 
 ## Build e validação (a rede deste projeto)
-- **Rede automática:** `npm run build` (Vite) — devolve código de saída; é a única. **Suíte de testes: nenhuma ainda.**
+- **Rede automática:** `npm run build` (Vite) — devolve código de saída; é a única. **Suíte de testes no repositório: nenhuma ainda.** O chat tem uma bateria jsdom fora do Git, em `../testes-jsdom-chat/` (`preparar.sh` monta, `rodar.sh` roda; 162 verificações em 2026-12-22).
 - **Linha de base:** nenhuma.
 - **Na tela, pelo dono:** o roteiro que o chat entrega junto de cada WO de código — cada item diz o que se vê quando está certo. Arquivos de teste prontos em `../261112-roteiro-teste/` (fora do repo).
 - **O que o ambiente do chat não roda:** a interface (navegador) e o `npm run build` do repo (o `node_modules` é do Windows). No lugar: o chat simula a WO numa cópia a partir do texto dela, confere a sintaxe JSX com um esbuild instalado na VM e roda a lógica pura em node; o build de verdade é do Code.
@@ -210,7 +210,7 @@ Transforma o JSON num formulário visual. Pipeline:
 
 1. **PDF — guardar como Blob URL, nunca ArrayBuffer.** Origem (FIX-001, quando o PDF era desenhado por PDF.js v4): o `postMessage` com `transfer` para o worker **detachava** o ArrayBuffer do main thread, e reabrir o arquivo dava `"ArrayBuffer at index 0 is already detached"`. Desde 0.1.8 o PDF abre num `<iframe>` (DEC-012), que precisa de uma URL de qualquer jeito — a regra continua: `content` de PDF é sempre a Blob URL (string) criada em `openFile`, e `closeFile` a revoga com `URL.revokeObjectURL` (revogar antes de fechar deixa o iframe em branco). Se um dia o PDF voltar a ser desenhado por biblioteca, a armadilha do worker volta junto.
 
-2. **CSV — editar enquanto filtrado.** `filtered` é sempre um array DERIVADO de `data`. Reconstruir o CSV a partir do `filtered` descarta qualquer linha que não estivesse visível no filtro no momento do save. Solução: `__dataIdx` injetado em cada linha do `filtered`, e toda edição opera sobre `data` original indexado por esse número. Ver FIX-002.
+2. **CSV — editar enquanto filtrado.** As linhas visíveis são sempre DERIVADAS do `data`. Reconstruir o arquivo a partir delas descarta o que o filtro escondeu. Solução: a edição volta pelo índice ORIGINAL da linha (desde a 0.1.12, o `getRowId` do `DataGrid`; antes, um `__dataIdx` injetado em cada linha). Vale igual com ordenação e, na fase 4, com grupos. Ver FIX-002.
 
 3. **Tiptap — StarterKit × CodeBlockLowlight.** `StarterKit` inclui um `codeBlock` padrão que colide silenciosamente com a extensão `CodeBlockLowlight` (sem highlight, sem erro visível, o editor simplesmente para de funcionar corretamente nos blocos de código). Obrigatório: `StarterKit.configure({ codeBlock: false })`.
 
@@ -222,7 +222,7 @@ Transforma o JSON num formulário visual. Pipeline:
 
 **Sub-armadilha de tabela HTML (dentro de DEC-008, não numerada como as 6 principais mas real):** `table-layout: auto` (o padrão do HTML) deixa o browser expandir colunas livremente para caber o conteúdo — isso é **incompatível** com `text-overflow: ellipsis`, que só funciona com `table-layout: fixed` + largura explícita por coluna. Vale lembrar em qualquer tabela HTML nova do projeto.
 
-**Sub-armadilha de interação (DEC-010):** o DOM dispara `click` DUAS vezes antes do `dblclick`. Qualquer UI que combine "clique simples faz X" com "duplo clique dentro dele faz Y" precisa desambiguar (timer que o 2º clique cancela, ou outro gatilho para X). No `ArrayTable` é o `ROW_CLICK_DELAY`.
+**Sub-armadilha de interação (DEC-010):** o DOM dispara `click` DUAS vezes antes do `dblclick`. Qualquer UI que combine "clique simples faz X" com "duplo clique dentro dele faz Y" precisa desambiguar (timer que o 2º clique cancela, ou outro gatilho para X). No `ArrayTable` era o `ROW_CLICK_DELAY`; saiu na 0.1.13, quando o registro completo passou a abrir pelo nº da linha (DEC-014).
 
 **Sub-armadilha de leitura (FIX-006):** `Blob.text()` (e o `TextDecoder` padrão) DESCARTAM o BOM UTF-8 — é a regra do navegador, sem aviso. Quem precisa saber se havia BOM lê os bytes (`arrayBuffer()`) e olha os três primeiros. E o `Papa.unparse` usa `,` por padrão: sem `delimiter`, um CSV com `;` vira `,`.
 

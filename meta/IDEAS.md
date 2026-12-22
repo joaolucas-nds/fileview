@@ -18,7 +18,31 @@ A tabela atual funciona mas não é fluida como planilha real. Melhorias desejad
 ## 🤖 Ideias Ativas — Assistente
 
 ### 2026-11-17 — Tabelas: grade compartilhada (CSV + arrays do JSON), filtro por coluna, agrupar e vista de cards
-Pedido do dono, com a Mapoteca como referência. Raciocínio, achados de UX e fases em `meta/analises/261117-ANALISE-ux-tabelas-e-json.md` (Em discussão) — esta entrada só aponta para lá.
+Pedido do dono, com a Mapoteca como referência. Raciocínio, achados de UX e fases em `meta/analises/261117-ANALISE-ux-tabelas-e-json.md` (decidida na DEC-013) — esta entrada só aponta para lá.
+
+### 2026-12-22 — Itens da análise 261117 que nunca viraram trabalho
+Ficaram na análise, sem dono; listados aqui para não sumirem (conferidos em aberto em 2026-12-01 e 2026-12-22):
+- **G2 —** «Salvar ↓» baixa uma cópia em vez de gravar no arquivo aberto (ver a ideia «Salvar no próprio arquivo», abaixo).
+- **G3 —** abrir outro arquivo de MESMO nome, vindo de outra pasta, só foca o que já está aberto.
+- **J7 —** `catch {}` mudo no `handleUpdate` do JSON (no backlog do STATUS).
+- **J8 —** não dá para criar nem apagar chaves e itens do JSON.
+- **M1 —** botão direito no cabeçalho com ordenar / filtrar / limpar / agrupar.
+- **M7 —** registro completo num painel lateral por cima, em vez de modal.
+
+### 2026-12-22 — Salvar no próprio arquivo (File System Access) e Ctrl+S
+`[proposto pelo assistente em 2026-12-01]` Chrome e Edge deixam a página gravar no arquivo que o usuário abriu (`showOpenFilePicker` e um handle). «Salvar» e Ctrl+S gravariam no lugar, e daria para reabrir recentes: resolve o G2 e boa parte da F4 sem Electron. Contra: o Firefox não tem e continuaria baixando cópia; e muda como o arquivo é aberto — pede análise curta antes. O Ctrl+S sozinho (chamando o Salvar de hoje) é pequeno e independe disso; ele chega à página, ao contrário do Ctrl+W.
+
+### 2026-12-22 — Testes automáticos dentro do repositório
+`[proposto pelo assistente em 2026-12-01]` Hoje o push vai direto à produção com o build como única rede, e os testes do chat moram fora do Git. Proposta: Vitest + jsdom a partir de `../testes-jsdom-chat/`, rodando no GitHub Actions antes de publicar. Precisa de DEC: muda «não há suíte de testes» no CLAUDE.md, no CONTEXT e nas Instruções.
+
+### 2026-12-22 — CSV antigo em Windows-1252
+`[proposto pelo assistente em 2026-12-01, suspeita não medida]` Todo texto é lido como UTF-8; um CSV antigo do Excel em Windows-1252 mostraria acentos quebrados. Confirmar com um arquivo real do dono; se confirmar, detectar na abertura e devolver na mesma codificação ao salvar (mesma regra do FIX-006).
+
+### 2026-12-22 — Abas: menu do botão direito e arrastar
+`[proposto pelo assistente em 2026-12-01]` «Fechar outras», «Fechar à direita» e arrastar para reordenar. Combina com o clique do meio (0.1.15).
+
+### 2026-12-22 — Grade: Ctrl+C na célula selecionada
+`[proposto pelo assistente em 2026-12-01]` Copiar o valor da célula. Primeiro degrau barato de «planilha» (a ideia do dono, de 2026-06, de copiar e colar bloco), sem depender de seleção múltipla.
 
 ### 2026-11-11 — Ctrl+roda como zoom do conteúdo (MD, JSON, CSV, texto)
 O Chrome entrega Ctrl+roda à página primeiro: um listener de `wheel` com `{passive: false}` que chama `preventDefault()` quando `ctrlKey` é verdadeiro troca o zoom da página pelo zoom do FileView (é o que Google Maps e Canva fazem; a pinça do touchpad chega como o mesmo evento). Aplicaria um tamanho de fonte por aba nos viewers de texto. O PDF já tem isso de graça desde a 0.1.8 (DEC-012).
@@ -115,6 +139,7 @@ O `title` HTML já existe em todos os botões. Tooltips visuais com delay melhor
 
 - **2026-11-25 — O `/wrap` relatado como feito não chegou ao disco.** O dono escreveu «wo0008 aplicada e wrap feito», mas não havia commit do wrap nem «0.1.11» em STATUS/CHANGELOG/ROADMAP; o chat só viu porque procurou a versão nos três arquivos antes de escrever a WO seguinte. O registro entrou na wo0009. Sugestão ao kit: o `/wrap` gravar relatório na pasta-pai como o `/apply-wo` (com o commit), e o ritual do chat conferir a versão nos docs de estado, não só o `git log`.
 - **2026-11-25 — Âncora que é título de seção quebra script que corta por título.** Na wo0010 a âncora «## 💬 Última conversa» fez o script do Code (que separa seções por linhas com `## `) parar no meio; a segunda rodada seguiu por idempotência, sem dano. Na mesma WO, o sha1 de DEPOIS pegou um `JsonViewer.jsx` gravado com `\r\r\n`. Lições: em WO, prefira âncora na linha de CONTEÚDO logo abaixo do título; e arquivo substituído inteiro leva sha1 de depois — foi o que segurou o CR duplicado.
+- **2026-12-22 — Sugestão que só foi dita no chat ficou três semanas sem arquivo.** Em 2026-12-01 o dono pediu o panorama de tudo em aberto; o chat respondeu com seis recomendações novas e seis itens esquecidos da análise 261117, e não gravou nenhum. Só o pedido de transferência fez a varredura que achou a falta. O princípio «captura ideias» fala do que o DONO menciona; sugestão: dizer que a ideia do assistente entra no IDEAS no mesmo turno em que é dita, com a marca `[proposto pelo assistente]`.
 - **2026-12-22 — «A ponte grava em `.claude/`» era medição do canal errado.** No merge da v1.172.0 o chat gravou `.claude/` pelo terminal (`device_bash`), sem tentar a ferramenta de gravação, e relatou «a ponte gravou sem problema». O terminal passa por fora da trava: o registro parecia medição a favor e era um contorno. Sugestão ao kit: a regra da v1.173.0 dizer pelo nome que o terminal da ponte também conta como «outra via», e que os projetos que «mediram que grava» confiram por qual canal mediram.
 - **2026-12-01 — Merge do KCM v1.172.0 por fusão de três vias, com o pacote anterior arquivado.** Em vez de comparar pacote novo × vivo a olho, o chat comparou pacote v1.160.1 (arquivado em `zz_notas-arquivadas/`) × pacote v1.172.0 (o que o kit mudou: 9 arquivos; os 14 modelos de `meta/` idênticos) e pacote v1.160.1 × vivo (o que é do projeto), e fundiu com `git merge-file` (vivo, base antiga, pacote novo): 5 conflitos, todos de linha especializada, e a conferência «toda linha do pacote que falta no resultado» saiu por script. Sugestão ao kit: guardar o pacote anterior é o que torna o merge mecânico — o `_UPDATE-PROMPT` podia mandar arquivá-lo (já manda) E usá-lo como base da fusão.
 - **2026-12-01 — A ponte com o PC caiu no meio de uma WO de código.** O `device_bash` parou de responder e as ferramentas da ponte sumiram da sessão. Como o repositório é público, o trabalho seguiu no contêiner do chat a partir do clone do GitHub (mesmo commit do disco) — leitura e teste não pararam. Lições: (1) clone público é canal de reserva para LER e TESTAR, nunca para gravar; (2) bateria de teste do chat que mora só na VM some quando ela é renovada (a da fase 2 sumiu) — guardar os testes fora da VM; (3) a WO só chega ao disco pela ponte ou pelo download + dono.
