@@ -25,6 +25,9 @@ Pedido do dono (nota `261222-1118.txt`): além do botão de copiar no bloco de c
 
 ## 🤖 Ideias Ativas — Assistente
 
+### 2026-12-25 — Cards também no CSV
+`[proposto pelo assistente]` A grade é a mesma do JSON, então a vista de cards da fase 5 serviria ao CSV. Falta nele a janela de registro completo (que abre no clique do card); seria útil também para CSV com muitas colunas. Só depois da 5b conferida.
+
 ### 2026-12-23 — Editar: inserir e trocar imagem
 `[proposto pelo assistente]` Desde a 0.1.21 o Editar mostra e preserva imagens, e tem botão de link; imagem nova ainda é pela Fonte.
 

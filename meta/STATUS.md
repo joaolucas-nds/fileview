@@ -6,7 +6,7 @@
 ---
 
 ## Versão Atual
-**[0.1.21]** — 2026-12-25 — Modo Editar do Markdown não apaga mais conteúdo (DEC-019): bloco não tocado sai idêntico; link, imagem, tarefa, tabela e HTML sobrevivem no bloco editado; tarefas com caixa de marcar; sublinhado, destaque e cor passam a ser gravados; botão de link (🔗, Ctrl+K); saíram os botões de alinhar. **Escrita e testada pelo chat; falta a wo0023 (build e publicação) e a conferência na tela pelo dono.**
+**[0.1.21]** — 2026-12-25 — Modo Editar do Markdown não apaga mais conteúdo (DEC-019): bloco não tocado sai idêntico; link, imagem, tarefa, tabela e HTML sobrevivem no bloco editado; tarefas com caixa de marcar; sublinhado, destaque e cor passam a ser gravados; botão de link (🔗, Ctrl+K); saíram os botões de alinhar. Build verde (`a8cf308`, wo0023); **falta a conferência na tela pelo dono** (roteiro de 10 itens).
 **[0.1.20]** — 2026-12-22 — Links da Prévia do Markdown abrem em outra aba; cinco bibliotecas do produto atualizadas por aviso de segurança (`npm audit --omit=dev`: 0). Build verde (`9011948`, wo0022); **falta a conferência na tela pelo dono** (roteiro de 5 itens).
 **[0.1.19]** — 2026-12-22 — Abrir arquivo deixa na frente o primeiro da lista, inclusive um que já estava aberto (FIX-007); bloco de código do Markdown com «Copiar», nome da linguagem e cores; HTML do `.md` limpo, sem script (DEC-018). Build verde (`d58850b`, wo0021); **falta a conferência na tela pelo dono** (roteiro de 8 itens).
 **[0.1.18]** — 2026-12-22 — Fase 4 da grade (DEC-017): agrupar em até 3 níveis na linha «Agrupar:» ou no ▾, totais por coluna numérica (soma, média, mín, máx) na linha de grupo e em «Total geral», «Só totais», editar a coluna agrupada leva a linha ao grupo novo; guardado por arquivo aberto. Build verde (`e774320`, wo0020); **falta a conferência na tela pelo dono** (roteiro de 14 itens).
@@ -40,26 +40,29 @@
 - **Sistema de documentação (meta/) — modo Code desde 2026-11-10 (DEC-011), método C desde 2026-12-01 (DEC-016):** CEREBRO.md (base KCM v1.173.0) + 10 docs + `SPEC.md` + `workorders/` + logs; `CLAUDE.md`, `.claude/` (skills `/apply-wo`, `/wrap`, `/sondar`) e `INSTRUCOES-DO-PROJETO.md` na raiz. ASU desligado.
 
 ## 🔧 Em Progresso
-- **Alarme do método C (DEC-016):** erros que chegaram a um commit — 0 por WO, 0 por bloco; WOs paradas seguidas por conteúdo — **1** (wo0023, 2026-12-23: falha de segurança no código do chat, achada pelo Code antes do commit). Um erro que chegue a commit, ou duas paradas seguidas, suspende o método: a WO seguinte vai na forma «edições» e o dono decide.
-- **0.1.21:** aplicar a wo0023 e fazer o roteiro do dono (10 itens, entregue no chat em 2026-12-25).
+- **Alarme do método C (DEC-016):** erros que chegaram a um commit — 0 por WO, 0 por bloco; WOs paradas seguidas por conteúdo — 0 (a wo0023 parou uma vez, em 2026-12-23, por falha de segurança no código do chat achada pelo Code antes do commit; refeita, foi aplicada em 2026-12-25). Um erro que chegue a commit, ou duas paradas seguidas, suspende o método: a WO seguinte vai na forma «edições» e o dono decide.
+- **Fase 5 da grade (cards no JSON):** spec `meta/specs/261225-grade-de-dados-fase5.md` EM DISCUSSÃO, esperando o dono em D1 a D5.
+- **0.1.21:** publicada; falta o roteiro do dono (10 itens, entregue no chat em 2026-12-25).
 - **0.1.20:** publicada; falta o roteiro do dono (5 itens, entregue no chat em 2026-12-22).
 - **0.1.19:** publicada; falta o roteiro do dono (8 itens, entregue no chat em 2026-12-22).
 - **0.1.18 (fase 4):** publicada; falta o roteiro do dono (14 itens, entregue no chat em 2026-12-22). A carga de 50 mil linhas agrupadas só o roteiro responde: o navegador do ambiente do chat não tem memória para ela.
 - **Volta atrás combinada:** se o visual nativo do PDF não agradar, a opção C (abrir o PDF numa aba nova do navegador) está registrada em IDEAS → Adiadas.
 
 ## ❌ Quebrado / Com Problema
-- Nenhum bug conhecido no produto (o Editar que apagava conteúdo sai na 0.1.21, DEC-019).
+- **JSON que é uma lista de objetos não vira tabela no Formulário:** cada registro aparece como um bloco solto («0», «1»…); e lista dentro de um objeto aparece só como «[ 30 itens ]». Nunca funcionou; o conserto é a parte 5a da spec da fase 5 `[medido pelo chat em 2026-12-25, Chrome]`.
 
 ## 📋 Backlog (curto prazo — itens acionáveis)
 - [ ] **Vite 5 → versão maior nova:** os avisos que restam no `npm audit` (um «critical») são do Vite 5 e do esbuild dele, e só valem para o servidor de desenvolvimento (`npm run dev`); o site publicado não os leva. O «critical» exige o servidor exposto na rede: não rodar com `--host`. Troca de versão maior: decidir à parte `[medido pelo chat em 2026-12-22]`.
 - [ ] **Busca Ctrl+F no SourceEditor** — highlight de ocorrências no textarea.
 - [ ] **Tooltips customizados** na toolbar do editor MD.
-- [ ] **Fase 5 da grade (DEC-013):** vista de cards para arrays de objetos do JSON. Precisa de spec. Só depois da 0.1.18 conferida.
+- [ ] **Fase 5 da grade (DEC-013):** vista de cards para listas de objetos do JSON, em duas partes: 5a (toda lista vira grade) e 5b (cards). Spec escrita em 2026-12-25; o código só depois das decisões do dono e do roteiro da 0.1.18.
 - [ ] **JSON: edição que falha some calada** — o `handleUpdate` do `JsonViewer.jsx` termina em `catch {}` vazio (item J7 da análise 261117, nunca tratado; conferido no código em 2026-12-22). Não há caso conhecido que caia ali; o conserto é avisar em vez de engolir.
 - [ ] **Confirmar o titular do `LICENSE` (MIT):** hoje `Copyright (c) 2026 joaolucas-nds` (o dono do remoto) — `[não confirmado pelo dono]`; se for outro nome, troca de uma linha.
 - [ ] **Atualizar o `README.md` e decidir a versão do `package.json`** — README sem o modo Formulário, edição inline e Tab do CSV; `package.json` ainda em `0.1.0` (a versão do produto é a do topo do CHANGELOG). Decidir se a versão do package acompanha o CHANGELOG.
 
 ## 💬 Última conversa
+**2026-12-25 (chat, spec da fase 5)** — wo0023 conferida (`a8cf308`, 17 caminhos = inventário + a WO; prova de segurança repetida pelo Code, 14 casos). Spec da fase 5 escrita, com cinco decisões para o dono; no caminho, medido que lista na raiz do JSON não vira tabela. Próximo: D1 a D5; roteiros da 0.1.18 à 0.1.21.
+
 **2026-12-25 (chat, wo0023 refeita)** — A 1ª entrega da wo0023 (2026-12-23) parou no Code: HTML do arquivo rodava script na 1ª edição (reproduzido pelo chat no app inteiro). Corrigido na raiz; no mesmo lote, botão de link e fim dos botões de alinhar. wo0022 conferida (`9011948`). 298/298, 700 blocos reais, e Chrome. Circular do KCM (comando pronto no passo manual) no CEREBRO. Próximo: aplicar a wo0023; roteiros da 0.1.18 à 0.1.21; spec da fase 5.
 
 **2026-12-22 (chat, conversa 2, wo0022)** — wo0021 conferida (`d58850b`, 16 caminhos = inventário + a WO). 0.1.20 escrita: links em outra aba e dependências; 263/263, e o Editar comparado antes e depois no Chrome (mesma saída). Achado: o Editar perde links e imagens (Quebrado). Próximo: aplicar a wo0022; roteiros da 0.1.18, 0.1.19 e 0.1.20; 0.1.21.
