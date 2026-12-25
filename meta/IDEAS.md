@@ -25,6 +25,9 @@ Pedido do dono (nota `261222-1118.txt`): além do botão de copiar no bloco de c
 
 ## 🤖 Ideias Ativas — Assistente
 
+### 2026-12-23 — Editar: inserir e trocar imagem
+`[proposto pelo assistente]` Desde a 0.1.21 o Editar mostra e preserva imagens, e tem botão de link; imagem nova ainda é pela Fonte.
+
 ### 2026-11-17 — Tabelas: grade compartilhada (CSV + arrays do JSON), filtro por coluna, agrupar e vista de cards
 Pedido do dono, com a Mapoteca como referência. Raciocínio, achados de UX e fases em `meta/analises/261117-ANALISE-ux-tabelas-e-json.md` (decidida na DEC-013) — esta entrada só aponta para lá.
 

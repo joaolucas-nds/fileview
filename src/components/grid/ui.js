@@ -1,5 +1,6 @@
 /**
- * Pecas de tela que os paineis da grade dividem (filtro da coluna e agrupar).
+ * Pecas de tela que os paineis flutuantes dividem: filtro da coluna e agrupar
+ * (grade) e link (editor de Markdown).
  */
 import { useEffect, useRef } from 'react'
 

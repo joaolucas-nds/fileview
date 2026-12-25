@@ -35,7 +35,7 @@ O projeto nasceu de uma análise de viabilidade (2026-05, ver HISTORY.md seção
 `devDependencies`: `@vitejs/plugin-react` ^4.3.1, `vite` ^5.4.10.
 
 ## Build e validação (a rede deste projeto)
-- **Rede automática:** `npm run build` (Vite) — devolve código de saída; é a única. **Suíte de testes no repositório: nenhuma ainda.** O chat tem uma bateria jsdom fora do Git, em `../testes-jsdom-chat/` (`preparar.sh` monta, `rodar.sh` roda; 263 verificações em 2026-12-22, com a 0.1.20).
+- **Rede automática:** `npm run build` (Vite) — devolve código de saída; é a única. **Suíte de testes no repositório: nenhuma ainda.** O chat tem uma bateria jsdom fora do Git, em `../testes-jsdom-chat/` (`preparar.sh` monta, `rodar.sh` roda; 298 verificações em 2026-12-25, com a 0.1.21; o modo Editar roda à parte, por `build3.sh`).
 - **Linha de base:** nenhuma.
 - **Na tela, pelo dono:** o roteiro que o chat entrega junto de cada WO de código — cada item diz o que se vê quando está certo. Arquivos de teste prontos em `../261112-roteiro-teste/` (fora do repo).
 - **O que o ambiente do chat não roda:** a interface (navegador) e o `npm run build` do repo (o `node_modules` é do Windows). No lugar: o chat simula a WO numa cópia a partir do texto dela, confere a sintaxe JSX com um esbuild instalado na VM e roda a lógica pura em node; o build de verdade é do Code.
@@ -110,6 +110,9 @@ fileview/
     │   └── PdfViewer.jsx                         # <iframe> com a Blob URL — o navegador renderiza (DEC-012); sem biblioteca de PDF
     └── editors/
         ├── MarkdownEditor.jsx                    # Tiptap WYSIWYG completo: toolbar + BubbleMenu flutuante
+        ├── markdownExtensions.js                 # o que o Editar conhece: link, imagem, tarefa, tabela, HTML cru, texto — ler e escrever (DEC-019)
+        ├── preserveSource.js                     # bloco intacto sai byte a byte como no arquivo (DEC-019)
+        ├── LinkPopover.jsx                      # painel do link (🔗, Ctrl+K): criar, trocar, tirar; completa o endereço
         └── SourceEditor.jsx                        # textarea dark monospace; usado como "Fonte"/"Texto" para todo formato de texto
 ```
 
@@ -205,11 +208,13 @@ Transforma o JSON num formulário visual. Pipeline:
 
 ## Como o MarkdownEditor funciona
 
-- Tiptap `useEditor` com uma lista extensa de extensões: `StarterKit` (com **`codeBlock: false` obrigatório** — armadilha #3), `Markdown` (serialização), `Underline`, `Table`+`TableRow`+`TableCell`+`TableHeader`, `TextAlign`, `Highlight`, `Typography`, `Placeholder`, `TextStyle`+`Color`, `CodeBlockLowlight` (com `lowlight` configurado via `createLowlight(common)`).
-- `onUpdate` chama `editor.storage.markdown.getMarkdown()` e passa pro `updateContent`.
-- Ao trocar de `activeFile.id` (outro arquivo), um `useEffect` compara o markdown atual do editor com `activeFile.content`; se diferente, chama `editor.commands.setContent(...)` — evita re-setar conteúdo desnecessariamente (que resetaria o cursor/histórico de undo).
+- Tiptap `useEditor`: `StarterKit` (com **`codeBlock: false` obrigatório** — armadilha #3 — e sem `code`, `text` e `paragraph`, que são os nossos), `Markdown` (`tiptap-markdown`), as extensões de `markdownExtensions.js`, `Underline`, `TableRow`, `Highlight`, `Typography`, `Placeholder`, `TextStyle`+`Color`, `CodeBlockLowlight`.
+- **O editor descarta o que não conhece** ao montar o documento. Formato novo de Markdown exige extensão com ida e volta em `markdownExtensions.js`, e uma linha no `corpus.md` da bateria.
+- **`onUpdate` não usa o `getMarkdown()`**, que reescreve tudo: na 1ª edição, `captureSource` liga cada bloco de cima do documento (`transaction.before`) ao trecho do arquivo de onde veio; `serializePreserving` copia os intactos e só reescreve os editados. Funciona porque o ProseMirror mantém o MESMO objeto nos nós que não mudaram. Linha de referência (`[a]: url`) não vira bloco: mora no espaço entre eles.
+- **HTML do arquivo nunca entra direto no editor**, apesar do `html: true`: tag desconhecida vira texto (`rawHtml`, `rawHtmlBlock`). Só passam `<u>`, `<mark>`, `<br>` e `<span>` de cor, que o editor escreve — só na forma exata, sem atributo a mais. **Nunca `innerHTML` num elemento da página com HTML vindo do arquivo:** use `DOMParser`, que é inerte (foi o que parou a 1ª tentativa da wo0023).
+- O efeito que trocava o conteúdo ao mudar de arquivo saiu na 0.1.21: o `ViewerRouter` remonta por arquivo (FIX-003), e ele refaria o documento, soltando a ligação com o arquivo.
 - `BubbleMenu` aparece ao selecionar texto, com botões rápidos (B/I/U/S/highlight) estilizados como popup escuro flutuante.
-- Toolbar completa: seletor de heading (Parágrafo/H1-H4), negrito/itálico/sublinhado/tachado/highlight/código inline, transformação de caso (MAIÚSCULO/minúsculo via `textBetween` + `insertContentAt`), alinhamento, listas (marcadores/numerada/tarefas), blockquote, code block, linha horizontal, tabela (inserir 3×3 + add col/linha + deletar, condicionais a `editor.isActive('table')`), color picker nativo (`<input type=color>`), desfazer/refazer.
+- Toolbar completa: seletor de heading (Parágrafo/H1-H4), negrito/itálico/sublinhado/tachado/highlight/código inline, transformação de caso (MAIÚSCULO/minúsculo via `textBetween` + `insertContentAt`), link (`LinkPopover.jsx`), listas (marcadores/numerada/tarefas), blockquote, code block, linha horizontal, tabela (inserir 3×3 + add col/linha + deletar, condicionais a `editor.isActive('table')`), color picker nativo (`<input type=color>`), desfazer/refazer.
 
 ## Convenções de Código
 - Nomes de arquivos, funções e variáveis em **inglês**; comentários em **PT-BR**.
@@ -252,7 +257,7 @@ O ASU (patches `.yaml`) foi usado de 2026-06-27 a 2026-11-07 e está desligado; 
 > Conhecimento estável — veio do STATUS em 2026-11-10.
 - `src/viewers/renderMarkdown.js` — a limpeza (DOMPurify) é o ÚLTIMO passo, sobre o HTML inteiro; nada de HTML do arquivo vai para a tela por outro caminho (DEC-018). O `target="_blank"` dos links entra num gancho do próprio DOMPurify (`afterSanitizeAttributes`), por isso vale também para `<a>` escrito em HTML.
 - `src/context/AppContext.jsx` — estado global; PDFs devem ser Blob URL, nunca ArrayBuffer.
-- `src/editors/MarkdownEditor.jsx` — configuração Tiptap; `StarterKit.configure({ codeBlock: false })` obrigatório.
+- `src/editors/MarkdownEditor.jsx`, `markdownExtensions.js`, `preserveSource.js` — configuração Tiptap; `StarterKit.configure({ codeBlock: false })` obrigatório. Mexer aqui pode apagar conteúdo do dono em silêncio: rode `test-editar.jsx` e `test-editar-reais.jsx` (DEC-019).
 - `src/App.css` — todas as CSS vars e classes `.md-output`/`.tiptap-editor`; mudança reflete em tudo.
 - `src/viewers/JsonViewer.jsx` — Árvore + FormView (Cards/Tabs/Painel) + `ArrayTable` (no `DataGrid` desde 0.1.13) + edição inline do Field e do `RowDetailModal`. `parseSections`/`SectionContent` compartilhados pelos 3 layouts; `handleUpdate` (no componente principal) é a mesma função para TODOS os pontos de edição, com o caminho em LISTA de chaves (FIX-004) e o índice ORIGINAL do array (FIX-002). `serializeLike` regrava no formato do arquivo (DEC-013).
 - `src/components/DataGrid.jsx` — grade compartilhada (DEC-013). A edição volta pelo índice ORIGINAL da linha (FIX-002); a largura das colunas é fixa depois da abertura (FIX-005); Ctrl+Z não é tratado aqui (é do arquivo). Mexer aqui afeta o CSV e o JSON (rode os dois roteiros). Props opcionais que o JSON usa: `toText`, `renderCell`, `canEditCell`, `onOpenRow`, `maxHeight`; `onCommit` pode recusar com `{ ok: false, error }`. Desde 0.1.14: `search`/`onSearchChange` (busca controlada, o CSV), `initialState`/`onStateChange` (estado por arquivo, D3); o filtro passa SEMPRE pelo motor `src/components/grid/filter.js` — filtro novo (3b) entra lá, nunca num segundo motor (M8). Agrupar e totais moram em `src/components/grid/group.js`, sem DOM.

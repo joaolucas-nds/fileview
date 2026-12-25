@@ -378,6 +378,30 @@ Uma dependência nova (`dompurify`, cerca de 13 KB comprimidos). `<iframe>` (ví
 
 ---
 
+## DEC-019 — Editar Markdown: bloco intacto é copiado do arquivo; bloco editado conhece o que o arquivo tem
+**Data:** 2026-12-23 · **Status:** aceita (complementa a DEC-002)
+
+### Contexto
+`[medido pelo chat em 2026-12-22, Chrome]` A primeira edição no modo Editar apagava links e imagens do arquivo inteiro e estragava as tarefas. Causa raiz: o editor descarta o que não conhece, e a cada tecla o arquivo é regravado a partir do documento dele. O dono pediu «o Editar sem perder link, imagem e tarefa».
+
+### Decisão
+1. **Preservar por bloco** (`preserveSource.js`): cada bloco de cima lembra o trecho do arquivo de onde veio; intacto, sai byte a byte igual, com os espaços entre blocos e o fim de linha do arquivo.
+2. **Conhecer mais** (`markdownExtensions.js`): link (com dica), imagem, tarefa, alinhamento e `|` de tabela, código dentro de link ou negrito, HTML cru como texto.
+3. `html: true` no `tiptap-markdown` só para ESCREVER sublinhado, destaque e cor; o HTML do arquivo passa por um filtro nosso, por lista do que é permitido na forma exata, e só é montado em documento inerte (`DOMParser`).
+4. **Sem alinhamento de texto** (decisão do dono, 2026-12-25): gravar exigiria HTML no meio do Markdown; os botões saíram. **Com botão de link** (🔗, Ctrl+K).
+
+### Alternativas consideradas
+- **Só acrescentar as extensões de link, imagem e tarefa** (o que o backlog dizia) — o próximo formato desconhecido sumiria do mesmo jeito, e toda edição seguiria reformatando o arquivo inteiro.
+- **Tiptap 3, com Markdown oficial** — troca de versão maior; não dispensa o item 1.
+- **Avisar que o arquivo tem conteúdo que se perde** — protege, mas deixa o Editar inútil para a maioria dos `.md`.
+
+### Consequências
+O bloco EDITADO ainda é reescrito no estilo do editor: linhas quebradas à mão viram uma só, e título sublinhado com `===` vira `#`. Numa lista, o bloco é a lista inteira. Prova: 700 blocos de 23 arquivos reais editados um a um; em dois o HTML gerado muda (tag `<img>` escrita em várias linhas volta numa linha), sem perda.
+
+**O que a conferência pegou:** a 1ª versão da wo0023 contava os nós de um trecho com `div.innerHTML`, e um `<input ... onerror>` escrito no `.md` rodava na 1ª edição. O Code provou e parou antes do commit; nunca foi publicado. O teste do chat só cobria `<img>` e `<script>`: agora há um que falha se qualquer HTML do arquivo passar por `innerHTML` da página.
+
+---
+
 ## FIX-001 — PDF: ArrayBuffer detachado ao remontar o viewer
 **Data:** 2026-06-05 · **Status:** resolvida
 

@@ -79,6 +79,7 @@ Comece vazia e escreva quando doer duas vezes: técnica que você precisou expli
 - **`README.md` e `.gitignore` existem desde a F1** — a regra de artefatos de repo só vale se algo for recriado do zero.
 - **ASU desligado desde 2026-11-10 (DEC-011).** Não gere instrução `.yaml`. Mudança de código, desde 2026-12-01 (método C, DEC-016): o chat grava e testa numa cópia, e a WO de conferência roda o `npm run build` e publica — o build de verdade é sempre do Code, porque o `node_modules` do repositório é do Windows.
 - **Bateria de teste do chat em `../testes-jsdom-chat/`** (pasta-pai, fora do Git; ver o `LEIA-ME.md` dela). A VM do chat é renovada sem aviso e leva o que estiver só nela (a bateria da fase 2 se perdeu assim): rode os testes a partir dessa pasta e grave lá o teste novo.
+- **Passo manual do dono vem com o comando pronto** (pedido do dono, 2026-12-25, circular do KCM): caminho completo, num bloco só dele, que rode no PowerShell e no CMD. Abrir arquivo: `notepad "<caminho>"`. Abrir pasta, página ou visor HTML: `explorer "<caminho ou URL>"`. Copiar um texto para colar em outro lugar: `powershell -NoProfile -Command "Get-Content -Raw -Encoding UTF8 -LiteralPath '<caminho>' | Set-Clipboard"`. Programa com caminho entre aspas: `powershell -NoProfile -Command "& '<programa>' <argumentos>"`. Vale também para o roteiro: abrir a pasta dos arquivos de teste e o site.
 
 ## Princípios de trabalho
 

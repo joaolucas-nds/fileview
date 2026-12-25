@@ -1,13 +1,9 @@
-import { useEffect, useCallback } from 'react'
+import { useRef, useState } from 'react'
 import { useEditor, EditorContent, BubbleMenu } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import { Markdown } from 'tiptap-markdown'
 import Underline from '@tiptap/extension-underline'
-import Table from '@tiptap/extension-table'
 import TableRow from '@tiptap/extension-table-row'
-import TableCell from '@tiptap/extension-table-cell'
-import TableHeader from '@tiptap/extension-table-header'
-import TextAlign from '@tiptap/extension-text-align'
 import Highlight from '@tiptap/extension-highlight'
 import Typography from '@tiptap/extension-typography'
 import Placeholder from '@tiptap/extension-placeholder'
@@ -16,6 +12,9 @@ import Color from '@tiptap/extension-color'
 import { CodeBlockLowlight } from '@tiptap/extension-code-block-lowlight'
 import { createLowlight, common } from 'lowlight'
 import { useApp } from '../context/AppContext'
+import { markdownExtensions } from './markdownExtensions'
+import LinkPopover, { canLink } from './LinkPopover'
+import { captureSource, serializePreserving } from './preserveSource'
 
 const lowlight = createLowlight(common)
 
@@ -53,7 +52,7 @@ function Sep() {
   return <div style={{ width: '1px', height: '20px', background: 'var(--border)', margin: '0 4px', flexShrink: 0 }} />
 }
 
-function Toolbar({ editor }) {
+function Toolbar({ editor, onLink }) {
   if (!editor) return null
   const chain = () => editor.chain().focus()
 
@@ -103,6 +102,7 @@ function Toolbar({ editor }) {
       <Btn onClick={() => chain().toggleStrike().run()} active={editor.isActive('strike')} title="Tachado"><s>S</s></Btn>
       <Btn onClick={() => chain().toggleHighlight().run()} active={editor.isActive('highlight')} title="Destaque">🖊</Btn>
       <Btn onClick={() => chain().toggleCode().run()} active={editor.isActive('code')} title="Código inline">{`<>`}</Btn>
+      <Btn onClick={onLink} active={editor.isActive('link')} disabled={!canLink(editor)} title="Link: criar, trocar ou tirar (Ctrl+K)">🔗</Btn>
 
       <Sep />
 
@@ -123,13 +123,6 @@ function Toolbar({ editor }) {
         }}
         title="tudo minúsculo"
       >aa</Btn>
-
-      <Sep />
-
-      {/* Alignment */}
-      <Btn onClick={() => chain().setTextAlign('left').run()} active={editor.isActive({ textAlign: 'left' })} title="Alinhar à esquerda">⬅</Btn>
-      <Btn onClick={() => chain().setTextAlign('center').run()} active={editor.isActive({ textAlign: 'center' })} title="Centralizar">↔</Btn>
-      <Btn onClick={() => chain().setTextAlign('right').run()} active={editor.isActive({ textAlign: 'right' })} title="Alinhar à direita">➡</Btn>
 
       <Sep />
 
@@ -180,17 +173,19 @@ function Toolbar({ editor }) {
 
 export default function MarkdownEditor() {
   const { activeFile, updateContent } = useApp()
+  // De onde veio cada bloco do arquivo (undefined = nada editado ainda). O
+  // ViewerRouter remonta o editor a cada arquivo e a cada volta ao modo Editar.
+  const sourceRef = useRef(undefined)
 
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({ codeBlock: false }),
-      Markdown.configure({ html: false, tightLists: true }),
+      StarterKit.configure({ codeBlock: false, code: false, text: false, paragraph: false }),
+      // html: true so para ESCREVER sublinhado, destaque e cor (nao ha sintaxe
+      // Markdown); o HTML do arquivo passa pelo RawHtml, nunca direto
+      Markdown.configure({ html: true, tightLists: true }),
+      ...markdownExtensions,
       Underline,
-      Table.configure({ resizable: true }),
       TableRow,
-      TableCell,
-      TableHeader,
-      TextAlign.configure({ types: ['heading', 'paragraph'] }),
       Highlight.configure({ multicolor: true }),
       Typography,
       Placeholder.configure({ placeholder: 'Comece a escrever…' }),
@@ -199,27 +194,31 @@ export default function MarkdownEditor() {
       CodeBlockLowlight.configure({ lowlight }),
     ],
     content: activeFile?.content || '',
-    onUpdate: ({ editor }) => {
+    onUpdate: ({ editor, transaction }) => {
       if (activeFile) {
-        const md = editor.storage.markdown.getMarkdown()
+        // Na 1a edicao, `before` ainda e o documento como veio do arquivo
+        if (sourceRef.current === undefined) {
+          sourceRef.current = captureSource(editor, transaction.before, activeFile.content || '')
+        }
+        const md = serializePreserving(editor, editor.state.doc, sourceRef.current)
         updateContent(activeFile.id, md, { coalesce: true })
       }
     },
   })
 
-  // When switching to a different file, update editor content
-  useEffect(() => {
-    if (editor && activeFile) {
-      const currentMd = editor.storage.markdown?.getMarkdown?.() || ''
-      if (currentMd !== activeFile.content) {
-        editor.commands.setContent(activeFile.content || '')
-      }
-    }
-  }, [activeFile?.id])
+  const [linkOpen, setLinkOpen] = useState(false)
+  const openLink = () => { if (canLink(editor)) setLinkOpen(true) }
+  // Ctrl+K, como no Google Docs; sem isto, o Chrome levaria o foco para a barra de endereco
+  const onKeyDown = (e) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey || e.key.toLowerCase() !== 'k') return
+    e.preventDefault()
+    openLink()
+  }
 
   return (
-    <div className="tiptap-editor" style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <Toolbar editor={editor} />
+    <div className="tiptap-editor" onKeyDown={onKeyDown} style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
+      <Toolbar editor={editor} onLink={openLink} />
+      {linkOpen && <LinkPopover editor={editor} onClose={() => setLinkOpen(false)} />}
 
       {editor && (
         <BubbleMenu editor={editor} tippyOptions={{ duration: 100 }}>
@@ -234,6 +233,7 @@ export default function MarkdownEditor() {
               { label: <u>U</u>, cmd: () => editor.chain().focus().toggleUnderline().run(), active: editor.isActive('underline') },
               { label: <s>S</s>, cmd: () => editor.chain().focus().toggleStrike().run(), active: editor.isActive('strike') },
               { label: '🖊', cmd: () => editor.chain().focus().toggleHighlight().run(), active: editor.isActive('highlight') },
+              { label: '🔗', cmd: openLink, active: editor.isActive('link') },
             ].map((item, i) => (
               <button
                 key={i}

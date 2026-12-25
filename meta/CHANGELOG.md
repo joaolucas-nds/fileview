@@ -10,6 +10,25 @@
 
 ---
 
+## [0.1.21] — 2026-12-25
+### Corrigido
+- **Markdown, modo Editar: editar não apaga mais nada do arquivo.** A primeira tecla regravava o arquivo inteiro e perdia link, imagem, tarefa (`- [x]`), HTML, alinhamento de tabela e linhas de referência. Agora o que você não tocou sai exatamente como estava, e o bloco editado mantém tudo isso.
+- **Editar mantém o formato do arquivo:** fim de linha do Windows, marcador de lista (`*`, `-`, `+`) e a quebra final.
+- Desfazer até o começo volta ao arquivo idêntico, e o ● some.
+- `a < b` dentro de código não vira mais `a &lt; b`, e palavra não gruda mais na de cima quando a linha quebra depois de um negrito, link ou código.
+
+### Adicionado
+- **Tarefas no Editar:** caixas para marcar com o mouse, Enter cria a próxima, e o botão ☑ passa a funcionar.
+- **Links e imagens aparecem no Editar.** Clicar num link ali não sai da página.
+- **Botão de link (🔗):** na barra, no menu que aparece ao selecionar texto, e com Ctrl+K. Cria, troca ou tira o link; `exemplo.com` ganha `https://` e e-mail ganha `mailto:`.
+- **Sublinhado, destaque e cor são gravados** (como HTML, porque o Markdown não tem sintaxe para eles). Antes, os botões funcionavam na tela e sumiam ao salvar.
+- HTML do arquivo (`<kbd>`, `<details>`, comentário) aparece no Editar como código, editável, sem rodar.
+
+### Removido
+- **Botões de alinhar texto do Editar:** mudavam só a tela; o Markdown não tem como guardar o alinhamento. O alinhamento das colunas de tabela continua.
+
+---
+
 ## [0.1.20] — 2026-12-22
 ### Modificado
 - **Markdown — links da Prévia** abrem em outra aba. Antes, o site tomava o lugar do FileView e os arquivos abertos se perdiam. Link para o próprio documento (`#secao`) continua na mesma.

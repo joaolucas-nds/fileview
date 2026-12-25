@@ -6,7 +6,8 @@
 ---
 
 ## Versão Atual
-**[0.1.20]** — 2026-12-22 — Links da Prévia do Markdown abrem em outra aba; cinco bibliotecas do produto atualizadas por aviso de segurança (`npm audit --omit=dev`: 0). **Escrita e testada pelo chat; falta a wo0022 (build e publicação) e a conferência na tela pelo dono.**
+**[0.1.21]** — 2026-12-25 — Modo Editar do Markdown não apaga mais conteúdo (DEC-019): bloco não tocado sai idêntico; link, imagem, tarefa, tabela e HTML sobrevivem no bloco editado; tarefas com caixa de marcar; sublinhado, destaque e cor passam a ser gravados; botão de link (🔗, Ctrl+K); saíram os botões de alinhar. **Escrita e testada pelo chat; falta a wo0023 (build e publicação) e a conferência na tela pelo dono.**
+**[0.1.20]** — 2026-12-22 — Links da Prévia do Markdown abrem em outra aba; cinco bibliotecas do produto atualizadas por aviso de segurança (`npm audit --omit=dev`: 0). Build verde (`9011948`, wo0022); **falta a conferência na tela pelo dono** (roteiro de 5 itens).
 **[0.1.19]** — 2026-12-22 — Abrir arquivo deixa na frente o primeiro da lista, inclusive um que já estava aberto (FIX-007); bloco de código do Markdown com «Copiar», nome da linguagem e cores; HTML do `.md` limpo, sem script (DEC-018). Build verde (`d58850b`, wo0021); **falta a conferência na tela pelo dono** (roteiro de 8 itens).
 **[0.1.18]** — 2026-12-22 — Fase 4 da grade (DEC-017): agrupar em até 3 níveis na linha «Agrupar:» ou no ▾, totais por coluna numérica (soma, média, mín, máx) na linha de grupo e em «Total geral», «Só totais», editar a coluna agrupada leva a linha ao grupo novo; guardado por arquivo aberto. Build verde (`e774320`, wo0020); **falta a conferência na tela pelo dono** (roteiro de 14 itens).
 **[0.1.17]** — 2026-12-02 — Fase 3b da grade (DEC-015): aba «Padrões» no ▾ de coluna de texto (`aço`, `aço*`, `*terra`, `*metal*`, palavra a palavra, sem acento e sem caixa, três estados — o neutro fica guardado sem filtrar) e aba «Faixa» em coluna numérica (≥ e ≤); chips com padrões e faixa; número em formato pt-BR (`10,5`, `1.234,56`) vale na faixa e na ordenação. Build verde (`f03fb68`); **conferido na tela pelo dono em 2026-12-02: 7/7 ok** `[relatado pelo dono]`. Fase 3 da grade fechada.
@@ -24,7 +25,7 @@
 **[0.1.5]** — 2026-07-07 — JSON Formulário: edição inline no `RowDetailModal` e nas células do `ArrayTable`. **Confirmado aplicado** (conferido no disco: `JsonViewer.jsx` bate com o `260707-asu0002.yaml`).
 
 ## ✅ Funcionando
-- **Markdown:** preview renderizado (igual ao Claude), editor WYSIWYG Tiptap completo (toolbar + BubbleMenu ao selecionar texto), modo fonte (textarea dark); bloco de código com cores, nome da linguagem e «Copiar» na Prévia; HTML do arquivo limpo (sem script)
+- **Markdown:** preview renderizado (igual ao Claude), editor WYSIWYG Tiptap completo (toolbar + BubbleMenu ao selecionar texto), modo fonte (textarea dark); o Editar preserva o arquivo (só o bloco editado é reescrito), com links, imagens e tarefas; bloco de código com cores, nome da linguagem e «Copiar» na Prévia; HTML do arquivo limpo (sem script)
 - **JSON — Árvore:** árvore recursiva colapsável, cores por tipo de dado, edição inline de valores folha (double-click + Enter/Esc), formatar/minificar
 - **JSON — Formulário:** chaves de 1º nível viram cards/tabs/painel; arrays de objetos viram tabela no `DataGrid` (o mesmo do CSV, desde 0.1.13): sem paginação, rola por dentro com o cabeçalho preso, ordena pelo cabeçalho, célula selecionada com teclado, edição com validação de tipo (inválido deixa o campo aberto, borda vermelha); **o nº da linha (ou Shift+Enter) abre o `RowDetailModal` com o registro completo, também editável** (textarea para string, input para number/boolean/null); campos primitivos (Cards/Tabs/Painel) editáveis com duplo clique; toda edição grava pelo índice ORIGINAL da linha; sub-switcher `Cards | Tabs | Painel` persistido em localStorage; cards de tabela ocupam a largura total da grade
 - **CSV:** tabela no `DataGrid` (o mesmo do JSON): cabeçalho preso, largura de coluna fixa, célula selecionada com teclado (setas, Enter/F2/digitar edita, Enter grava e desce, Tab avança, Delete limpa), ordenação em até 3 níveis (Shift+clique), filtro por coluna no ▾ (valores com contagem, padrões, faixa ≥ ≤) com chips, busca sem acento, + Linha, lixeira com Desfazer, linha editada fica à vista, agrupar em até 3 níveis com totais e «Só totais»; filtros, busca e ordem guardados por arquivo aberto; regrava no formato do arquivo (separador, fim de linha, quebra final, BOM). Vale para a tabela do JSON o que é da grade (filtro, busca, níveis, grupos e totais)
@@ -39,17 +40,17 @@
 - **Sistema de documentação (meta/) — modo Code desde 2026-11-10 (DEC-011), método C desde 2026-12-01 (DEC-016):** CEREBRO.md (base KCM v1.173.0) + 10 docs + `SPEC.md` + `workorders/` + logs; `CLAUDE.md`, `.claude/` (skills `/apply-wo`, `/wrap`, `/sondar`) e `INSTRUCOES-DO-PROJETO.md` na raiz. ASU desligado.
 
 ## 🔧 Em Progresso
-- **Alarme do método C (DEC-016):** erros que chegaram a um commit — 0 por WO, 0 por bloco; WOs paradas seguidas por conteúdo — 0. Um erro que chegue a commit, ou duas paradas seguidas, suspende o método: a WO seguinte vai na forma «edições» e o dono decide.
-- **0.1.20:** aplicar a wo0022 e fazer o roteiro do dono (5 itens, entregue no chat em 2026-12-22).
+- **Alarme do método C (DEC-016):** erros que chegaram a um commit — 0 por WO, 0 por bloco; WOs paradas seguidas por conteúdo — **1** (wo0023, 2026-12-23: falha de segurança no código do chat, achada pelo Code antes do commit). Um erro que chegue a commit, ou duas paradas seguidas, suspende o método: a WO seguinte vai na forma «edições» e o dono decide.
+- **0.1.21:** aplicar a wo0023 e fazer o roteiro do dono (10 itens, entregue no chat em 2026-12-25).
+- **0.1.20:** publicada; falta o roteiro do dono (5 itens, entregue no chat em 2026-12-22).
 - **0.1.19:** publicada; falta o roteiro do dono (8 itens, entregue no chat em 2026-12-22).
 - **0.1.18 (fase 4):** publicada; falta o roteiro do dono (14 itens, entregue no chat em 2026-12-22). A carga de 50 mil linhas agrupadas só o roteiro responde: o navegador do ambiente do chat não tem memória para ela.
 - **Volta atrás combinada:** se o visual nativo do PDF não agradar, a opção C (abrir o PDF numa aba nova do navegador) está registrada em IDEAS → Adiadas.
 
 ## ❌ Quebrado / Com Problema
-- **Markdown, modo Editar: a primeira edição apaga conteúdo do arquivo inteiro.** Link vira texto sem endereço, imagem some, e `- [x]` vira `- \[x\]` (deixa de ser tarefa). Só abrir o Editar não estraga nada. O Ctrl+Z dentro do Editar NÃO traz de volta; o botão ↶ na Fonte ou na Prévia traz tudo, enquanto o arquivo estiver aberto. Causa provável: o editor não tem as extensões de link, imagem e lista de tarefas do Tiptap, e o que ele não conhece se perde ao regravar. Medido no Chrome, igual na 0.1.19 e na 0.1.20 `[medido pelo chat em 2026-12-22]`. **Enquanto não se conserta: editar pelo modo Fonte arquivo que tenha link, imagem ou tarefa.**
+- Nenhum bug conhecido no produto (o Editar que apagava conteúdo sai na 0.1.21, DEC-019).
 
 ## 📋 Backlog (curto prazo — itens acionáveis)
-- [ ] **0.1.21 — Editar sem perder link, imagem e tarefa** (ver «Quebrado»): extensões do Tiptap 2.27 e teste de ida e volta — abrir, digitar uma letra e comparar o resto do arquivo. `[proposto pelo assistente]` como próxima frente, antes da fase 5.
 - [ ] **Vite 5 → versão maior nova:** os avisos que restam no `npm audit` (um «critical») são do Vite 5 e do esbuild dele, e só valem para o servidor de desenvolvimento (`npm run dev`); o site publicado não os leva. O «critical» exige o servidor exposto na rede: não rodar com `--host`. Troca de versão maior: decidir à parte `[medido pelo chat em 2026-12-22]`.
 - [ ] **Busca Ctrl+F no SourceEditor** — highlight de ocorrências no textarea.
 - [ ] **Tooltips customizados** na toolbar do editor MD.
@@ -59,6 +60,8 @@
 - [ ] **Atualizar o `README.md` e decidir a versão do `package.json`** — README sem o modo Formulário, edição inline e Tab do CSV; `package.json` ainda em `0.1.0` (a versão do produto é a do topo do CHANGELOG). Decidir se a versão do package acompanha o CHANGELOG.
 
 ## 💬 Última conversa
+**2026-12-25 (chat, wo0023 refeita)** — A 1ª entrega da wo0023 (2026-12-23) parou no Code: HTML do arquivo rodava script na 1ª edição (reproduzido pelo chat no app inteiro). Corrigido na raiz; no mesmo lote, botão de link e fim dos botões de alinhar. wo0022 conferida (`9011948`). 298/298, 700 blocos reais, e Chrome. Circular do KCM (comando pronto no passo manual) no CEREBRO. Próximo: aplicar a wo0023; roteiros da 0.1.18 à 0.1.21; spec da fase 5.
+
 **2026-12-22 (chat, conversa 2, wo0022)** — wo0021 conferida (`d58850b`, 16 caminhos = inventário + a WO). 0.1.20 escrita: links em outra aba e dependências; 263/263, e o Editar comparado antes e depois no Chrome (mesma saída). Achado: o Editar perde links e imagens (Quebrado). Próximo: aplicar a wo0022; roteiros da 0.1.18, 0.1.19 e 0.1.20; 0.1.21.
 
 **2026-12-22 (chat, conversa 2, wo0021)** — wo0020 conferida (`e774320`, 14 caminhos = inventário + a WO). 0.1.19 escrita: abrir arquivo, bloco de código e HTML limpo; 24 verificações novas (falham no código de antes) + regressão 237/237, e conferida num Chrome real. Próximo: aplicar a wo0021 e os roteiros da 0.1.18 e da 0.1.19.
