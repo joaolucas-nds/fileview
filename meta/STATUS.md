@@ -6,7 +6,7 @@
 ---
 
 ## Versão Atual
-**[0.1.22]** — 2026-12-25 — Parte 5a da fase 5 (DEC-020): o JSON que é uma lista de objetos abre como tabela na tela toda, e lista dentro de um objeto vira tabela embaixo dos campos dele; em Tabs e Painel, o filtro de uma tabela não passa mais para a outra (FIX-008). **Escrita e testada pelo chat; falta a wo0024 (build e publicação) e a conferência na tela pelo dono** (roteiro de 7 itens).
+**[0.1.22]** — 2026-12-25 — Parte 5a da fase 5 (DEC-020): o JSON que é uma lista de objetos abre como tabela na tela toda, e lista dentro de um objeto vira tabela embaixo dos campos dele; em Tabs e Painel, o filtro de uma tabela não passa mais para a outra (FIX-008). Build verde (`5fc8d5b`, wo0024); **falta a conferência na tela pelo dono** (roteiro de 7 itens).
 **[0.1.21]** — 2026-12-25 — Modo Editar do Markdown não apaga mais conteúdo (DEC-019): bloco não tocado sai idêntico; link, imagem, tarefa, tabela e HTML sobrevivem no bloco editado; tarefas com caixa de marcar; sublinhado, destaque e cor passam a ser gravados; botão de link (🔗, Ctrl+K); saíram os botões de alinhar. Build verde (`a8cf308`, wo0023); **falta a conferência na tela pelo dono** (roteiro de 10 itens).
 **[0.1.20]** — 2026-12-22 — Links da Prévia do Markdown abrem em outra aba; cinco bibliotecas do produto atualizadas por aviso de segurança (`npm audit --omit=dev`: 0). Build verde (`9011948`, wo0022); **falta a conferência na tela pelo dono** (roteiro de 5 itens).
 **[0.1.19]** — 2026-12-22 — Abrir arquivo deixa na frente o primeiro da lista, inclusive um que já estava aberto (FIX-007); bloco de código do Markdown com «Copiar», nome da linguagem e cores; HTML do `.md` limpo, sem script (DEC-018). Build verde (`d58850b`, wo0021); **falta a conferência na tela pelo dono** (roteiro de 8 itens).
@@ -42,11 +42,12 @@
 
 ## 🔧 Em Progresso
 - **Alarme do método C (DEC-016):** erros que chegaram a um commit — 0 por WO, 0 por bloco; WOs paradas seguidas por conteúdo — 0 (a wo0023 parou uma vez, em 2026-12-23, por falha de segurança no código do chat achada pelo Code antes do commit; refeita, foi aplicada em 2026-12-25). Um erro que chegue a commit, ou duas paradas seguidas, suspende o método: a WO seguinte vai na forma «edições» e o dono decide.
-- **0.1.22 (fase 5, parte 5a):** aplicar a wo0024 e fazer o roteiro do dono (7 itens, entregue no chat em 2026-12-25).
-- **0.1.21:** publicada; falta o roteiro do dono (10 itens, entregue no chat em 2026-12-25).
-- **0.1.20:** publicada; falta o roteiro do dono (5 itens, entregue no chat em 2026-12-22).
-- **0.1.19:** publicada; falta o roteiro do dono (8 itens, entregue no chat em 2026-12-22).
-- **0.1.18 (fase 4):** publicada; falta o roteiro do dono (14 itens, entregue no chat em 2026-12-22). A carga de 50 mil linhas agrupadas só o roteiro responde: o navegador do ambiente do chat não tem memória para ela.
+- **Roteiros do dono (0.1.18 à 0.1.22, 44 itens):** estão todos em `../261112-roteiro-teste/ROTEIROS-PENDENTES.md` (fora do repo). A 0.1.18 vem primeiro: ela libera a 5b.
+- **0.1.22 (fase 5, parte 5a):** publicada; falta o roteiro do dono (7 itens).
+- **0.1.21:** publicada; falta o roteiro do dono (10 itens).
+- **0.1.20:** publicada; falta o roteiro do dono (5 itens).
+- **0.1.19:** publicada; falta o roteiro do dono (8 itens).
+- **0.1.18 (fase 4):** publicada; falta o roteiro do dono (14 itens). A carga de 50 mil linhas agrupadas só o roteiro responde: o navegador do ambiente do chat não tem memória para ela.
 - **Volta atrás combinada:** se o visual nativo do PDF não agradar, a opção C (abrir o PDF numa aba nova do navegador) está registrada em IDEAS → Adiadas.
 
 ## ❌ Quebrado / Com Problema
@@ -54,6 +55,7 @@
 
 ## 📋 Backlog (curto prazo — itens acionáveis)
 - [ ] **Vite 5 → versão maior nova:** os avisos que restam no `npm audit` (um «critical») são do Vite 5 e do esbuild dele, e só valem para o servidor de desenvolvimento (`npm run dev`); o site publicado não os leva. O «critical» exige o servidor exposto na rede: não rodar com `--host`. Troca de versão maior: decidir à parte `[medido pelo chat em 2026-12-22]`.
+- [ ] **Ações do GitHub Actions em Node 20:** `checkout`, `setup-node`, `configure-pages` e `deploy-pages` na v4 (e o `upload-artifact@v4`, que o `upload-pages-artifact@v3` usa) miram o Node 20, descontinuado; hoje o GitHub as roda à força no Node 24 e o deploy passa. Conserto: subir as versões em `.github/workflows/deploy.yml`, numa WO `[relatado pelo Code nas wo0023 e wo0024]`.
 - [ ] **Busca Ctrl+F no SourceEditor** — highlight de ocorrências no textarea.
 - [ ] **Tooltips customizados** na toolbar do editor MD.
 - [ ] **Fase 5b da grade (DEC-020):** vista de cards para as listas do JSON, já decidida; o código só depois do roteiro da 0.1.18, porque é construída sobre os grupos. Leva junto o layout «Cards» passando a «Blocos».
@@ -62,6 +64,8 @@
 - [ ] **Atualizar o `README.md` e decidir a versão do `package.json`** — README sem o modo Formulário, edição inline e Tab do CSV; `package.json` ainda em `0.1.0` (a versão do produto é a do topo do CHANGELOG). Decidir se a versão do package acompanha o CHANGELOG.
 
 ## 💬 Última conversa
+**2026-12-26 (chat, transferência)** — wo0024 conferida (`5fc8d5b`, 10 caminhos = inventário + a WO; build e deploy verdes). Os roteiros da 0.1.18 à 0.1.22 só existiam no chat: reescritos num arquivo e conferidos no Chrome com o código publicado. Conversa transferida: `../261226-HANDOFF-BRIEF.md`. Próximo: roteiro da 0.1.18; depois a 5b (cards).
+
 **2026-12-25 (chat, wo0024)** — Bloco da spec conferido (`41decde`). O dono escolheu (a) em D1 a D5: DEC-020. 0.1.22 escrita (5a); no caminho, achado e corrigido o filtro que passava de uma seção para outra (FIX-008). 26 verificações novas + regressão 263/263, build e Chrome. Circular do KCM sobre entrega no chat absorvida no CEREBRO. Próximo: aplicar a wo0024; roteiros da 0.1.18 à 0.1.22; depois a 5b.
 
 **2026-12-25 (chat, spec da fase 5)** — wo0023 conferida (`a8cf308`, 17 caminhos = inventário + a WO; prova de segurança repetida pelo Code, 14 casos). Spec da fase 5 escrita, com cinco decisões para o dono; no caminho, medido que lista na raiz do JSON não vira tabela. Próximo: D1 a D5; roteiros da 0.1.18 à 0.1.21.

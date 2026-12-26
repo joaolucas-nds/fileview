@@ -1,7 +1,7 @@
 # SPEC — Fase 5 da grade de dados: cards para os registros do JSON
 
 > **Origem:** DEC-013 (fase 5) e a opção D de `meta/analises/261117-ANALISE-ux-tabelas-e-json.md` («galeria tipo Airtable/Notion: cada objeto do array vira um card, com campo-título e campos visíveis escolhidos; mesmos filtros e agrupamentos da grade»). Pedido do dono de 2026-11-17: «cards para campos repetidos como um banco».
-> **Status:** DECIDIDA pelo dono em 2026-12-25: opção (a) em D1, D2, D3, D4 e D5 (DEC-020). Parte 5a escrita na 0.1.22 (wo0024); a 5b espera o roteiro da 0.1.18.
+> **Status:** DECIDIDA pelo dono em 2026-12-25: opção (a) em D1, D2, D3, D4 e D5 (DEC-020). Parte 5a publicada na 0.1.22 (`5fc8d5b`, wo0024; falta a conferência na tela); a 5b espera o roteiro da 0.1.18.
 > **Vale para:** listas de objetos do JSON, no modo Formulário. O CSV fica fora (ver «Fora de escopo»).
 > **Referências lidas em 2026-12-25:** a Mapoteca NÃO tem vista de cards; o mais próximo é o `HoverCard.svelte` (card de 268 px: imagem, título, descrição cortada em 100 caracteres). Airtable (gallery view) e Notion (gallery view), pela documentação e pelo fórum — ver o fim.
 
