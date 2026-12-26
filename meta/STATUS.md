@@ -6,6 +6,7 @@
 ---
 
 ## Versão Atual
+**[0.1.22]** — 2026-12-25 — Parte 5a da fase 5 (DEC-020): o JSON que é uma lista de objetos abre como tabela na tela toda, e lista dentro de um objeto vira tabela embaixo dos campos dele; em Tabs e Painel, o filtro de uma tabela não passa mais para a outra (FIX-008). **Escrita e testada pelo chat; falta a wo0024 (build e publicação) e a conferência na tela pelo dono** (roteiro de 7 itens).
 **[0.1.21]** — 2026-12-25 — Modo Editar do Markdown não apaga mais conteúdo (DEC-019): bloco não tocado sai idêntico; link, imagem, tarefa, tabela e HTML sobrevivem no bloco editado; tarefas com caixa de marcar; sublinhado, destaque e cor passam a ser gravados; botão de link (🔗, Ctrl+K); saíram os botões de alinhar. Build verde (`a8cf308`, wo0023); **falta a conferência na tela pelo dono** (roteiro de 10 itens).
 **[0.1.20]** — 2026-12-22 — Links da Prévia do Markdown abrem em outra aba; cinco bibliotecas do produto atualizadas por aviso de segurança (`npm audit --omit=dev`: 0). Build verde (`9011948`, wo0022); **falta a conferência na tela pelo dono** (roteiro de 5 itens).
 **[0.1.19]** — 2026-12-22 — Abrir arquivo deixa na frente o primeiro da lista, inclusive um que já estava aberto (FIX-007); bloco de código do Markdown com «Copiar», nome da linguagem e cores; HTML do `.md` limpo, sem script (DEC-018). Build verde (`d58850b`, wo0021); **falta a conferência na tela pelo dono** (roteiro de 8 itens).
@@ -27,7 +28,7 @@
 ## ✅ Funcionando
 - **Markdown:** preview renderizado (igual ao Claude), editor WYSIWYG Tiptap completo (toolbar + BubbleMenu ao selecionar texto), modo fonte (textarea dark); o Editar preserva o arquivo (só o bloco editado é reescrito), com links, imagens e tarefas; bloco de código com cores, nome da linguagem e «Copiar» na Prévia; HTML do arquivo limpo (sem script)
 - **JSON — Árvore:** árvore recursiva colapsável, cores por tipo de dado, edição inline de valores folha (double-click + Enter/Esc), formatar/minificar
-- **JSON — Formulário:** chaves de 1º nível viram cards/tabs/painel; arrays de objetos viram tabela no `DataGrid` (o mesmo do CSV, desde 0.1.13): sem paginação, rola por dentro com o cabeçalho preso, ordena pelo cabeçalho, célula selecionada com teclado, edição com validação de tipo (inválido deixa o campo aberto, borda vermelha); **o nº da linha (ou Shift+Enter) abre o `RowDetailModal` com o registro completo, também editável** (textarea para string, input para number/boolean/null); campos primitivos (Cards/Tabs/Painel) editáveis com duplo clique; toda edição grava pelo índice ORIGINAL da linha; sub-switcher `Cards | Tabs | Painel` persistido em localStorage; cards de tabela ocupam a largura total da grade
+- **JSON — Formulário:** chaves de 1º nível viram cards/tabs/painel; listas de objetos viram tabela, inclusive a que é o arquivo inteiro e a que está dentro de um objeto (0.1.22), no `DataGrid` (o mesmo do CSV, desde 0.1.13): sem paginação, rola por dentro com o cabeçalho preso, ordena pelo cabeçalho, célula selecionada com teclado, edição com validação de tipo (inválido deixa o campo aberto, borda vermelha); **o nº da linha (ou Shift+Enter) abre o `RowDetailModal` com o registro completo, também editável** (textarea para string, input para number/boolean/null); campos primitivos (Cards/Tabs/Painel) editáveis com duplo clique; toda edição grava pelo índice ORIGINAL da linha; sub-switcher `Cards | Tabs | Painel` persistido em localStorage; cards de tabela ocupam a largura total da grade
 - **CSV:** tabela no `DataGrid` (o mesmo do JSON): cabeçalho preso, largura de coluna fixa, célula selecionada com teclado (setas, Enter/F2/digitar edita, Enter grava e desce, Tab avança, Delete limpa), ordenação em até 3 níveis (Shift+clique), filtro por coluna no ▾ (valores com contagem, padrões, faixa ≥ ≤) com chips, busca sem acento, + Linha, lixeira com Desfazer, linha editada fica à vista, agrupar em até 3 níveis com totais e «Só totais»; filtros, busca e ordem guardados por arquivo aberto; regrava no formato do arquivo (separador, fim de linha, quebra final, BOM). Vale para a tabela do JSON o que é da grade (filtro, busca, níveis, grupos e totais)
 - **PDF:** visualizador nativo do navegador dentro da aba do FileView (`<iframe>` com a Blob URL, DEC-012) — zoom, Ctrl+roda, busca, seleção de texto, impressão e miniaturas vêm do navegador. Só leitura (DEC-004).
 - **GitHub Pages:** deploy automático via GitHub Actions (`.github/workflows/deploy.yml`, Node 24) — build roda no servidor do GitHub, publica apenas o `dist/`. Confirmado funcionando em produção em `https://joaolucas-nds.github.io/fileview/`.
@@ -41,7 +42,7 @@
 
 ## 🔧 Em Progresso
 - **Alarme do método C (DEC-016):** erros que chegaram a um commit — 0 por WO, 0 por bloco; WOs paradas seguidas por conteúdo — 0 (a wo0023 parou uma vez, em 2026-12-23, por falha de segurança no código do chat achada pelo Code antes do commit; refeita, foi aplicada em 2026-12-25). Um erro que chegue a commit, ou duas paradas seguidas, suspende o método: a WO seguinte vai na forma «edições» e o dono decide.
-- **Fase 5 da grade (cards no JSON):** spec `meta/specs/261225-grade-de-dados-fase5.md` EM DISCUSSÃO, esperando o dono em D1 a D5.
+- **0.1.22 (fase 5, parte 5a):** aplicar a wo0024 e fazer o roteiro do dono (7 itens, entregue no chat em 2026-12-25).
 - **0.1.21:** publicada; falta o roteiro do dono (10 itens, entregue no chat em 2026-12-25).
 - **0.1.20:** publicada; falta o roteiro do dono (5 itens, entregue no chat em 2026-12-22).
 - **0.1.19:** publicada; falta o roteiro do dono (8 itens, entregue no chat em 2026-12-22).
@@ -49,18 +50,20 @@
 - **Volta atrás combinada:** se o visual nativo do PDF não agradar, a opção C (abrir o PDF numa aba nova do navegador) está registrada em IDEAS → Adiadas.
 
 ## ❌ Quebrado / Com Problema
-- **JSON que é uma lista de objetos não vira tabela no Formulário:** cada registro aparece como um bloco solto («0», «1»…); e lista dentro de um objeto aparece só como «[ 30 itens ]». Nunca funcionou; o conserto é a parte 5a da spec da fase 5 `[medido pelo chat em 2026-12-25, Chrome]`.
+- Nenhum bug conhecido no produto além do que está no Backlog.
 
 ## 📋 Backlog (curto prazo — itens acionáveis)
 - [ ] **Vite 5 → versão maior nova:** os avisos que restam no `npm audit` (um «critical») são do Vite 5 e do esbuild dele, e só valem para o servidor de desenvolvimento (`npm run dev`); o site publicado não os leva. O «critical» exige o servidor exposto na rede: não rodar com `--host`. Troca de versão maior: decidir à parte `[medido pelo chat em 2026-12-22]`.
 - [ ] **Busca Ctrl+F no SourceEditor** — highlight de ocorrências no textarea.
 - [ ] **Tooltips customizados** na toolbar do editor MD.
-- [ ] **Fase 5 da grade (DEC-013):** vista de cards para listas de objetos do JSON, em duas partes: 5a (toda lista vira grade) e 5b (cards). Spec escrita em 2026-12-25; o código só depois das decisões do dono e do roteiro da 0.1.18.
+- [ ] **Fase 5b da grade (DEC-020):** vista de cards para as listas do JSON, já decidida; o código só depois do roteiro da 0.1.18, porque é construída sobre os grupos. Leva junto o layout «Cards» passando a «Blocos».
 - [ ] **JSON: edição que falha some calada** — o `handleUpdate` do `JsonViewer.jsx` termina em `catch {}` vazio (item J7 da análise 261117, nunca tratado; conferido no código em 2026-12-22). Não há caso conhecido que caia ali; o conserto é avisar em vez de engolir.
 - [ ] **Confirmar o titular do `LICENSE` (MIT):** hoje `Copyright (c) 2026 joaolucas-nds` (o dono do remoto) — `[não confirmado pelo dono]`; se for outro nome, troca de uma linha.
 - [ ] **Atualizar o `README.md` e decidir a versão do `package.json`** — README sem o modo Formulário, edição inline e Tab do CSV; `package.json` ainda em `0.1.0` (a versão do produto é a do topo do CHANGELOG). Decidir se a versão do package acompanha o CHANGELOG.
 
 ## 💬 Última conversa
+**2026-12-25 (chat, wo0024)** — Bloco da spec conferido (`41decde`). O dono escolheu (a) em D1 a D5: DEC-020. 0.1.22 escrita (5a); no caminho, achado e corrigido o filtro que passava de uma seção para outra (FIX-008). 26 verificações novas + regressão 263/263, build e Chrome. Circular do KCM sobre entrega no chat absorvida no CEREBRO. Próximo: aplicar a wo0024; roteiros da 0.1.18 à 0.1.22; depois a 5b.
+
 **2026-12-25 (chat, spec da fase 5)** — wo0023 conferida (`a8cf308`, 17 caminhos = inventário + a WO; prova de segurança repetida pelo Code, 14 casos). Spec da fase 5 escrita, com cinco decisões para o dono; no caminho, medido que lista na raiz do JSON não vira tabela. Próximo: D1 a D5; roteiros da 0.1.18 à 0.1.21.
 
 **2026-12-25 (chat, wo0023 refeita)** — A 1ª entrega da wo0023 (2026-12-23) parou no Code: HTML do arquivo rodava script na 1ª edição (reproduzido pelo chat no app inteiro). Corrigido na raiz; no mesmo lote, botão de link e fim dos botões de alinhar. wo0022 conferida (`9011948`). 298/298, 700 blocos reais, e Chrome. Circular do KCM (comando pronto no passo manual) no CEREBRO. Próximo: aplicar a wo0023; roteiros da 0.1.18 à 0.1.21; spec da fase 5.

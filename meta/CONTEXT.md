@@ -157,22 +157,23 @@ outros (.txt/.svg/.log/etc.) → sempre SourceEditor
 
 ### Modo Árvore (`activeMode === 'view'`, comportamento original desde a F1)
 - `JsonNode` — componente recursivo. Cada objeto/array vira um nó colapsável (▾/▸ ao clicar no header), cada folha (string/number/boolean/null) é colorida por tipo via `TYPE_COLOR` e editável com **duplo clique** → vira um `<input>` → `Enter` confirma (`commitEdit`) ou `Escape` cancela.
-- `handleUpdate(path, newVal)` no componente pai: recebe um `path` tipo `"users.0.address.city"`, faz `path.split('.')`, navega o objeto parseado até o penúltimo segmento, atribui o valor no último, e chama `updateContent` com `JSON.stringify(obj, null, 2)`.
+- `handleUpdate(path, newVal)` no componente pai: recebe o `path` em LISTA de chaves (`["users", 0, "address", "city"]`; nunca texto pontuado, FIX-004), navega o objeto parseado até a penúltima chave, atribui o valor na última, e chama `updateContent` com `serializeLike` (mantém recuo, fim de linha e quebra final do arquivo).
 - Toolbar tem botões **Formatar** (prettify com indent 2) e **Minificar** (sem espaços).
 - Profundidade > 2 já nasce colapsada (`depth > 2` no `useState` inicial de `collapsed`) — evita árvores gigantes abrindo tudo de uma vez.
 
 ### Modo Formulário (`activeMode === 'form'`, adicionado em 0.1.2, refinado em 0.1.3)
 Transforma o JSON num formulário visual. Pipeline:
+0. **A raiz é uma lista de objetos** (`isArrayOfObjects(data)`, desde 0.1.22, DEC-020): não há seções. O `FormView` mostra um `ArrayTable` só, com `path={[]}` e `fill` (usa a altura toda, sem o teto de 420 px), e a barra «Layout:» não aparece. Lista vazia, misturada ou de valores soltos segue o caminho das seções.
 1. `parseSections(data)` — pega as chaves de 1º nível do objeto/array raiz e vira uma lista de `{ key, value, type }`.
 2. Para cada seção, `SectionContent` decide a renderização:
-   - `type === 'object'` → grid de `Field` (label + valor colorido, `repeat(auto-fill, minmax(140px,1fr))`).
+   - `type === 'object'` → grid de `Field` (label + valor colorido, `repeat(auto-fill, minmax(140px,1fr))`) e, embaixo, um `ArrayTable` para cada lista de objetos dentro dele, com `path` = `[seção, campo]` (desde 0.1.22). Lista mais funda que isso aparece só como «[ n itens ]».
    - `type === 'array'` E `isArrayOfObjects(value)` (todo elemento é objeto não-array) → `ArrayTable` (ver abaixo).
    - `type === 'array'` de primitivos → `PrimitiveList` (chips).
    - primitivo solto → `Field` único.
 3. Três layouts alternativos para exibir as seções, trocáveis via sub-switcher `Layout: Cards | Tabs | Painel` (persistido em `localStorage['fv-json-layout']`):
-   - **`CardLayout`** — grid responsivo (`minmax(260px,1fr)`). Seções que são `ArrayTable` (arrays de objetos) recebem `gridColumn: '1 / -1'` — ocupam a linha inteira da grade em vez de ficar espremidas num card estreito (era o bug reportado em 2026-07-01: tabela de 10 colunas num card de 260px parecia vazia).
+   - **`CardLayout`** — grid responsivo (`minmax(260px,1fr)`). Seções que mostram tabela (`hasTable`: a lista, ou o objeto com lista dentro) recebem `gridColumn: '1 / -1'` — ocupam a linha inteira da grade em vez de ficar espremidas num card estreito (era o bug reportado em 2026-07-01: tabela de 10 colunas num card de 260px parecia vazia).
    - **`TabLayout`** — uma aba por chave de 1º nível.
-   - **`PanelLayout`** — navegação lateral (148px) + conteúdo à direita.
+   - **`PanelLayout`** — navegação lateral (148px) + conteúdo à direita. Nele e no `TabLayout`, o `SectionContent` leva `key={active.key}`: sem ela, o filtro de uma tabela passa para a da outra seção (FIX-008).
 4. **`ArrayTable`** (desde 0.1.13, fase 2c — DEC-014): o array de objetos vai para o **`DataGrid`** (o mesmo do CSV; ver a seção abaixo).
    - `arrayKeys(arr)` — união de todas as chaves de todos os objetos (o schema pode variar entre itens); chave ausente num item aparece vazia e editar grava a chave nova naquele item.
    - O `ArrayTable` passa ao `DataGrid`: `toText` = `cellText` (null/ausente → vazio; objeto → JSON numa linha), `renderCell` = `TypedValue` (cor por tipo), `canEditCell` = só primitivo (`isEditablePrimitive`), `onOpenRow` = abre o modal, `maxHeight` = `TABLE_MAX_HEIGHT` (420 px — rola por dentro, cabeçalho preso). **Sem paginação** (a de 20 em 20 saiu na DEC-014).

@@ -402,6 +402,31 @@ O bloco EDITADO ainda é reescrito no estilo do editor: linhas quebradas à mão
 
 ---
 
+## DEC-020 — Fase 5 da grade: toda lista de objetos vira tabela, e os registros ganham vista de cards
+**Data:** 2026-12-25 · **Status:** aceita (fecha a DEC-013; spec `meta/specs/261225-grade-de-dados-fase5.md`)
+
+### Contexto
+A tabela compara colunas, mas é ruim para ler um registro. E, antes dos cards, havia um buraco `[medido pelo chat em 2026-12-25, Chrome]`: a lista na raiz do arquivo, o formato mais comum de um banco exportado, não virava tabela.
+
+### Decisão (o dono escolheu a opção «a» nas cinco)
+1. **D1 — onde procurar listas:** na raiz e dentro de um objeto da seção. Mais fundo que isso continua «[ n itens ]»; para isso existe a Árvore.
+2. **D2 — troca e nome:** botão «Tabela | Cards» no começo da barra da grade, abrindo em Tabela. O layout de seções «Cards» passa a se chamar «Blocos», junto com a 5b.
+3. **D3 — o card:** título e 6 campos automáticos, com o menu «Campos» para ajustar.
+4. **D4 — imagem:** só quando o dono escolhe o campo de imagem. Carregar uma imagem avisa o site dela que o arquivo foi aberto, e hoje o FileView não chama ninguém ao abrir um JSON.
+5. **D5 — clique no card:** abre o registro completo, e a edição é lá.
+
+Em duas entregas: **5a** (as listas, 0.1.22) e **5b** (os cards).
+
+### Alternativas consideradas
+- **Listas em qualquer profundidade** — vira tabela dentro de tabela.
+- **Chamar a vista de «Fichas» e manter o layout «Cards»** — o pedido do dono foi «cards» para os registros.
+- **Todos os campos no card, ou imagem automática** — com 20 campos um card enche a tela; a imagem automática chama sites de fora sem perguntar.
+
+### Consequências
+Com a lista na raiz não há seções, então a barra «Layout:» some e a tabela usa a tela toda. O caminho da tabela é `[]`, e a célula grava em `[índice, coluna]`. A 5b espera o roteiro da 0.1.18, porque é construída sobre os grupos.
+
+---
+
 ## FIX-001 — PDF: ArrayBuffer detachado ao remontar o viewer
 **Data:** 2026-06-05 · **Status:** resolvida
 
@@ -477,3 +502,12 @@ O bloco EDITADO ainda é reescrito no estilo do editor: linhas quebradas à mão
 - **Solução:** `openFiles(lista)` lê tudo, resolve quem é novo e quem já existe, e mexe no estado uma vez só, com o primeiro da lista na frente. `stopPropagation` nos dois alvos internos; o campo é limpo depois de usado.
 - **Lição:** id que vai para «ativo» tem de sair da lista, nunca de um objeto que talvez não entre nela. Várias operações assíncronas que escrevem no mesmo estado pedem um só escritor.
 - **Arquivos:** `src/context/AppContext.jsx`, `src/App.jsx`, `src/components/Sidebar.jsx`, `src/components/DropZone.jsx`
+
+## FIX-008 — JSON em Tabs e Painel: o filtro de uma tabela passava para a da outra seção
+**Data:** 2026-12-25 · **Status:** resolvida
+
+- **Sintoma:** `[medido pelo chat em 2026-12-25, jsdom]` com duas listas no arquivo, filtrar a de uma seção e trocar para a outra mostrava a segunda já filtrada (3 de 6 linhas), e esse filtro era gravado por cima do estado dela.
+- **Causa raiz:** `TabLayout` e `PanelLayout` desenhavam `<SectionContent>` sem `key`. O React reaproveitava a mesma grade para a outra seção, e a grade só lê o estado guardado ao montar. Existia desde a 0.1.14, quando o estado passou a ser guardado.
+- **Solução:** `key={active.key}`: trocar de seção monta outra grade.
+- **Lição:** é a mesma do FIX-003 (viewer por aba de arquivo). Componente que lê o estado só ao montar precisa de `key` em todo lugar onde o dado dele troca sem ele sair da tela.
+- **Arquivos:** `src/viewers/JsonViewer.jsx`

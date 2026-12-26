@@ -10,6 +10,16 @@
 
 ---
 
+## [0.1.22] — 2026-12-25
+### Adicionado
+- **JSON, Formulário — o arquivo que é uma lista de objetos abre como tabela**, na tela toda, com busca, filtros, ordem, grupos, totais, edição e registro completo. Antes, cada registro virava um bloco solto («0», «1», «2»…).
+- **JSON, Formulário — lista dentro de um objeto** (`dados.pessoas`) aparece como tabela embaixo dos campos dele. Antes, só «[ 30 itens ]».
+
+### Corrigido
+- **JSON, layouts Tabs e Painel:** o filtro de uma tabela não passa mais para a tabela da outra seção.
+
+---
+
 ## [0.1.21] — 2026-12-25
 ### Corrigido
 - **Markdown, modo Editar: editar não apaga mais nada do arquivo.** A primeira tecla regravava o arquivo inteiro e perdia link, imagem, tarefa (`- [x]`), HTML, alinhamento de tabela e linhas de referência. Agora o que você não tocou sai exatamente como estava, e o bloco editado mantém tudo isso.

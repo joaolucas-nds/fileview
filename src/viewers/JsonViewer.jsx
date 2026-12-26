@@ -432,7 +432,9 @@ function cellText(v) {
   return typeof v === 'object' ? JSON.stringify(v) : String(v)
 }
 
-function ArrayTable({ value, path, onUpdate }) {
+// `fill`: a lista e o arquivo inteiro (raiz) — a grade ocupa a altura toda em
+// vez de parar em TABLE_MAX_HEIGHT.
+function ArrayTable({ value, path, onUpdate, fill = false }) {
   // Ordem, filtros e busca desta tabela guardados por arquivo e secao (D3)
   const { activeFile, getGridState, saveGridState } = useApp()
   const gridKey = `${activeFile?.id}|${JSON.stringify(path)}`
@@ -448,9 +450,11 @@ function ArrayTable({ value, path, onUpdate }) {
     onUpdate([...path, idx, col], r.value)
   }
 
+  const column = fill ? { display: 'flex', flexDirection: 'column', minHeight: 0 } : {}
+
   return (
-    <div>
-      <div style={{ border: '0.5px solid var(--border)', borderRadius: 'var(--radius-sm)', overflow: 'hidden' }}>
+    <div style={{ ...column, height: fill ? '100%' : undefined }}>
+      <div style={{ border: '0.5px solid var(--border)', borderRadius: 'var(--radius-sm)', overflow: 'hidden', ...column }}>
         <DataGrid
           columns={keys}
           rows={value}
@@ -461,13 +465,13 @@ function ArrayTable({ value, path, onUpdate }) {
             : <TypedValue value={v ?? null} />}
           canEditCell={v => canEdit && isEditablePrimitive(v ?? null)}
           onOpenRow={setOpenIdx}
-          maxHeight={TABLE_MAX_HEIGHT}
+          maxHeight={fill ? undefined : TABLE_MAX_HEIGHT}
           initialState={getGridState(gridKey)}
           onStateChange={state => saveGridState(gridKey, state)}
         />
       </div>
 
-      <div style={{ fontSize: '10px', color: 'var(--text-faint)', marginTop: '5px' }}>
+      <div style={{ fontSize: '10px', color: 'var(--text-faint)', marginTop: '5px', flexShrink: 0 }}>
         {value.length} linhas · clique seleciona · setas movem · Enter, F2 ou digitar edita · Enter grava e desce · Tab avança · Esc cancela · clique no cabeçalho ordena (Shift+clique soma nível) · ▾ filtra, agrupa e soma (Alt+↓) · clique no grupo recolhe (Alt+clique: o nível todo) · o nº da linha (ou Shift+Enter) abre o registro completo{canEdit ? '' : ' · edição indisponível para esta seção'}
       </div>
 
@@ -501,7 +505,9 @@ function PrimitiveList({ value }) {
 // `onUpdate` (opcional) é repassado ao Field/ArrayTable com o caminho certo, como
 // LISTA de chaves (FIX-004 — chave com ponto, como "config.tema", quebrava o texto
 // pontuado): seção primitiva solta → [section.key]; seção objeto → [section.key, campo];
-// seção array de objetos → [section.key] (o ArrayTable completa com idx e coluna).
+// seção array de objetos → [section.key] (o ArrayTable completa com idx e coluna);
+// array de objetos DENTRO da seção objeto → [section.key, campo], numa tabela abaixo
+// dos campos simples (spec 261225, D1). Mais fundo que isso continua «[ n itens ]».
 // Arrays de primitivos (chips) ainda não recebem edição inline nesta sessão.
 function SectionContent({ section, onUpdate }) {
   const { value, type, key } = section
@@ -511,10 +517,23 @@ function SectionContent({ section, onUpdate }) {
       : <PrimitiveList value={value} />
   }
   if (type === 'object') {
+    const entries = Object.entries(value)
+    const fields = entries.filter(([, v]) => !isArrayOfObjects(v))
+    const tables = entries.filter(([, v]) => isArrayOfObjects(v))
     return (
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '10px' }}>
-        {Object.entries(value).map(([k, v]) => (
-          <Field key={k} label={k} value={v} path={[key, k]} onUpdate={onUpdate} />
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+        {fields.length > 0 && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: '10px' }}>
+            {fields.map(([k, v]) => (
+              <Field key={k} label={k} value={v} path={[key, k]} onUpdate={onUpdate} />
+            ))}
+          </div>
+        )}
+        {tables.map(([k, v]) => (
+          <div key={k}>
+            <div style={{ fontSize: '11px', color: 'var(--text-faint)', fontFamily: 'var(--font-mono)', marginBottom: '4px' }}>{k}</div>
+            <ArrayTable value={v} path={[key, k]} onUpdate={onUpdate} />
+          </div>
         ))}
       </div>
     )
@@ -522,17 +541,22 @@ function SectionContent({ section, onUpdate }) {
   return <Field label={section.key} value={value} path={[section.key]} onUpdate={onUpdate} />
 }
 
+// A seção mostra alguma tabela? (ela é a lista, ou é um objeto com uma lista dentro)
+function hasTable({ type, value }) {
+  return isArrayOfObjects(value) || (type === 'object' && Object.values(value).some(isArrayOfObjects))
+}
+
 // Layout A — Cards em grade.
-// Seções que são tabelas (array de objetos) ocupam a largura TOTAL da grade —
+// Seções que mostram tabela (hasTable) ocupam a largura TOTAL da grade —
 // espremer uma tabela de 10 colunas num card de 260px é o que causava a
 // aparência de "vazio" no print original. Seções simples continuam em grade.
 function CardLayout({ sections, onUpdate }) {
   return (
     <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '12px', padding: '16px' }}>
       {sections.map(s => {
-        const isWideTable = s.type === 'array' && isArrayOfObjects(s.value)
+        const isWideTable = hasTable(s)
         return (
-          <div key={s.key} style={{
+          <div key={s.key} data-section={s.key} style={{
             background: 'var(--surface)', border: '0.5px solid var(--border)', borderRadius: 'var(--radius-md)', overflow: 'hidden',
             gridColumn: isWideTable ? '1 / -1' : 'auto',
           }}>
@@ -553,6 +577,9 @@ function CardLayout({ sections, onUpdate }) {
 }
 
 // Layout B — Tabs
+// A `key` no SectionContent (aqui e no Painel) remonta a tabela ao trocar de seção:
+// a grade só lê o estado guardado ao montar, e sem a `key` o filtro de uma seção
+// aparecia na outra e era gravado por cima do dela (FIX-008).
 function TabLayout({ sections, onUpdate }) {
   const [activeIdx, setActiveIdx] = useState(0)
   const active = sections[activeIdx]
@@ -568,7 +595,7 @@ function TabLayout({ sections, onUpdate }) {
         ))}
       </div>
       <div style={{ flex: 1, overflowY: 'auto', padding: '16px' }}>
-        {active && <SectionContent section={active} onUpdate={onUpdate} />}
+        {active && <SectionContent key={active.key} section={active} onUpdate={onUpdate} />}
       </div>
     </div>
   )
@@ -594,7 +621,7 @@ function PanelLayout({ sections, onUpdate }) {
         <div style={{ fontSize: '11px', color: 'var(--text-faint)', fontFamily: 'var(--font-mono)', marginBottom: '12px', textTransform: 'uppercase', letterSpacing: '0.05em' }}>
           {active?.key}
         </div>
-        {active && <SectionContent section={active} onUpdate={onUpdate} />}
+        {active && <SectionContent key={active.key} section={active} onUpdate={onUpdate} />}
       </div>
     </div>
   )
@@ -620,6 +647,17 @@ function FormView({ data, onUpdate }) {
 
   if (!sections.length) {
     return <div style={{ padding: '24px', color: 'var(--text-faint)', fontSize: '13px' }}>JSON vazio ou não é objeto/array no nível raiz.</div>
+  }
+
+  // O arquivo inteiro é uma lista de objetos (spec 261225, 5a): uma tabela só, na
+  // tela toda. Não há seções para arrumar, então não há barra de layout. O caminho
+  // é [] — a célula grava em [índice, coluna].
+  if (isArrayOfObjects(data)) {
+    return (
+      <div style={{ height: '100%', padding: '12px 16px', boxSizing: 'border-box' }}>
+        <ArrayTable value={data} path={[]} onUpdate={onUpdate} fill />
+      </div>
+    )
   }
 
   return (
