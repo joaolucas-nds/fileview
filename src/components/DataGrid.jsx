@@ -14,6 +14,9 @@ import {
   aggregate, totalValue, numberStyle, formatTotal,
 } from './grid/group'
 import GroupBar from './grid/GroupBar'
+import CardGrid from './grid/CardGrid'
+import { CardBar, ViewSwitch } from './grid/CardBar'
+import { keepChoices, resolveCard } from './grid/card'
 import { barBtn, placePopover, popoverStyle, useOutsideClose } from './grid/ui'
 
 /**
@@ -23,6 +26,8 @@ import { barBtn, placePopover, popoverStyle, useOutsideClose } from './grid/ui'
  * (spec 261130, DEC-015): filtro por valores no ▾ do cabecalho, chips, busca
  * sem acento, ordenacao em niveis (Shift+clique) e linha editada «a vista».
  * Fase 4 (spec 261202, DEC-017): agrupar em ate 3 niveis, com totais por coluna.
+ * Fase 5b (spec 261225, DEC-020): com `cards`, a barra troca entre a tabela e a
+ * vista de cards (grid/CardGrid.jsx), um segundo desenho dos mesmos `items`.
  *
  * Identidade da linha = indice dela em `rows` (o dado ORIGINAL, na ordem do
  * arquivo). Toda edicao e devolvida por esse indice, nunca pela posicao
@@ -48,14 +53,19 @@ import { barBtn, placePopover, popoverStyle, useOutsideClose } from './grid/ui'
  * @param {(rowIdx:number) => void} [onDeleteRow]   sem ela, nao ha coluna da lixeira
  * @param {{rowIdx:number, col:string, nonce:number}} [editRequest]  abre a edicao de fora (ex.: «+ Linha»)
  * @param {(visible:number) => void} [onVisibleCountChange]
- * @param {{sorting?:object[], columnFilters?:object[], search?:string, grouping?:object}} [initialState]
+ * @param {boolean} [cards]  oferece a vista de cards; precisa do `onOpenRow`, que e o clique no card
+ * @param {{rowIdx:number, col:string, nonce:number}} [touched]  registro editado FORA da grade
+ *        (no registro completo): fica a vista e vai para o grupo novo, como o editado nela
+ * @param {{sorting?:object[], columnFilters?:object[], search?:string, grouping?:object, view?:string, card?:object}} [initialState]
  *        estado guardado do arquivo aberto (D3); lido so na montagem
  * @param {(state:object) => void} [onStateChange]  recebe ordem, filtros e
- *        grupos (e a busca, quando ela e da grade) a cada mudanca, para guardar fora (D3)
+ *        grupos (a busca, quando ela e da grade; a vista e os campos do card, com
+ *        `cards`) a cada mudanca, para guardar fora (D3)
  */
 export default function DataGrid({
   columns, rows, search: searchProp, onSearchChange, onCommit, onDeleteRow, editRequest, onVisibleCountChange,
   toText = defaultText, renderCell, canEditCell, onOpenRow, maxHeight, initialState, onStateChange,
+  cards = false, touched,
 }) {
   // Ordem e filtros comecam do estado guardado do arquivo (D3): o ViewerRouter
   // remonta a grade a cada aba (FIX-003), entao o estado vive fora dela.
@@ -66,6 +76,10 @@ export default function DataGrid({
   // e «So totais» — guardado junto da ordem e dos filtros (DEC-017, D5)
   const [grouping, setGrouping] = useState(() => initGrouping(initialState?.grouping, columns))
   const { levels, totals, collapsed, onlyTotals } = grouping
+  // Vista (tabela ou cards) e o que o dono escolheu mostrar no card (DEC-020)
+  const [view, setView] = useState(() => (cards && initialState?.view === 'cards' ? 'cards' : 'table'))
+  const [cardChoices, setCardChoices] = useState(() => keepChoices(initialState?.card, columns))
+  const inCards = view === 'cards'
   const searchControlled = searchProp !== undefined
   const [ownSearch, setOwnSearch] = useState(() => initialState?.search ?? '')
   const search = searchControlled ? searchProp : ownSearch
@@ -81,6 +95,7 @@ export default function DataGrid({
   const [revealed, setRevealed] = useState(0) // sobe quando uma linha muda de grupo: traz a selecao para a tela
   const wrapRef = useRef(null)
   const thRefs = useRef({})
+  const filterBtnRef = useRef(null) // «Filtrar ▾» dos cards: la nao ha cabecalho para ancorar o painel
 
   // Linhas «a vista» (D2): editada ou criada pelo «+ Linha» fica na tela mesmo
   // sem passar no filtro, ate o filtro ou a busca mudar. Passam em TODOS os
@@ -165,9 +180,9 @@ export default function DataGrid({
 
   // Guarda ordem, filtros (e a busca, quando e da grade) do arquivo aberto (D3)
   useEffect(() => {
-    const state = { sorting, columnFilters, grouping }
+    const state = { sorting, columnFilters, grouping, ...(cards ? { view, card: cardChoices } : {}) }
     onStateChange?.(searchControlled ? state : { ...state, search: ownSearch })
-  }, [sorting, columnFilters, ownSearch, grouping]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sorting, columnFilters, ownSearch, grouping, view, cardChoices]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Filtro ou busca mudou → as linhas a vista saem (D2). Linha a mais ou a
   // menos (excluir, desfazer) tambem: a identidade e o indice, que mudou.
@@ -208,12 +223,20 @@ export default function DataGrid({
     movedRef.current = null
   }, [rows]) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Editado no registro completo (nos cards, o unico jeito de editar): mesma
+  // regra da celula — fica a vista (D2) e acompanha a linha de grupo (D3).
+  useEffect(() => {
+    if (!touched) return
+    pin(String(touched.rowIdx))
+    if (activeLevels.some(l => l.id === touched.col)) reveal(String(touched.rowIdx))
+  }, [touched?.nonce]) // eslint-disable-line react-hooks/exhaustive-deps
+
   // A celula selecionada fica sempre a vista (setas levam para fora da tela)
   useEffect(() => {
     if (!selected || !wrapRef.current) return
     const el = wrapRef.current.querySelector(`[data-cell="${cssEscape(selected.rowId + '|' + selected.col)}"]`)
     el?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
-  }, [selected, revealed])
+  }, [selected, revealed, view])
 
   const rawOf = (rowId, col) => rows[Number(rowId)]?.[col]
   const valueOf = (rowId, col) => toText(rawOf(rowId, col))
@@ -379,12 +402,15 @@ export default function DataGrid({
   })
   const condOf = (col) => columnFilters.find(f => f.id === col)?.value
   const openFilter = (col) => {
+    if (inCards) { setFilterCol(col); return }
     thRefs.current[col]?.scrollIntoView?.({ block: 'nearest', inline: 'nearest' })
     setFilterCol(col)
   }
   // Esc devolve o foco a grade (e a celula selecionada); clique fora, nao —
   // o foco vai para onde se clicou.
   const closeFilter = (backToGrid) => { setFilterCol(null); if (backToGrid) focusGrid() }
+  // Com um campo aberto (valor recusado) a troca espera: a tabela sumiria com o que foi digitado
+  const changeView = (v) => { if (!editing) { setFilterCol(null); setView(v) } }
   const clearAll = () => { setColumnFilters([]); if (search) setSearch('') }
 
   // Mudancas do agrupamento. Com um campo aberto (valor recusado, FIX-004) nada
@@ -420,6 +446,7 @@ export default function DataGrid({
   const [labelFrom, labelTo] = labelRun(columns.map(c => !!totals[c]), numWidth, colWidths)
 
   const totalWidth = numWidth + colWidths.reduce((a, b) => a + b, 0) + (onDeleteRow ? 36 : 0)
+  const card = useMemo(() => resolveCard(cardChoices, columns, rows), [cardChoices, widthKey, rows]) // eslint-disable-line react-hooks/exhaustive-deps
   const hasAny = activeFilters.length > 0 || search !== ''
   const multiSort = sorting.length > 1
   // Coluna do filtro aberto e numerica? (decide a aba «Faixa» ou «Padroes»)
@@ -430,6 +457,14 @@ export default function DataGrid({
   // Linha de grupo da mesma altura das outras: a lixeira e quem faz a do CSV
   const rowHeight = onDeleteRow ? '32px' : undefined
   const tooMany = useCallback(col => hasTooManyValues(visible, col, getText), [visible])
+
+  // Um total pronto para a tela: o numero no formato da coluna e o que explica-lo
+  const describeTotal = (col, agg) => {
+    const fn = totals[col]
+    const text = formatTotal(totalValue(agg, fn), totalStyles[col], fn)
+    const left = agg.bad ? ` — ${agg.bad} ${agg.bad === 1 ? 'célula não é número e ficou' : 'células não são número e ficaram'} de fora` : ''
+    return { col, label: TOTAL_SHORT[fn], text: text + (agg.bad ? '*' : ''), title: `${TOTAL_LABEL[fn]} de ${col}: ${text}${left}` }
+  }
 
   // Celulas de uma linha de grupo ou do «Total geral»: o rotulo ocupa colunas
   // sem total; cada total fica na coluna dele, alinhado com os valores.
@@ -442,15 +477,12 @@ export default function DataGrid({
         continue
       }
       const col = columns[i]
-      const fn = totals[col]
-      if (!fn) { cells.push(<td key={i} style={{ ...tdStyle, ...style, cursor: 'inherit' }} />); continue }
-      const agg = aggs[col]
-      const text = formatTotal(totalValue(agg, fn), totalStyles[col], fn)
-      const left = agg.bad ? ` — ${agg.bad} ${agg.bad === 1 ? 'célula não é número e ficou' : 'células não são número e ficaram'} de fora` : ''
+      if (!totals[col]) { cells.push(<td key={i} style={{ ...tdStyle, ...style, cursor: 'inherit' }} />); continue }
+      const { text, label: short, title } = describeTotal(col, aggs[col])
       cells.push(
-        <td key={i} data-total={col} title={`${TOTAL_LABEL[fn]} de ${col}: ${text}${left}`}
+        <td key={i} data-total={col} title={title}
           style={{ ...tdStyle, ...style, cursor: 'inherit', whiteSpace: 'nowrap', textOverflow: 'ellipsis', fontWeight: 500 }}>
-          {text}{agg.bad ? '*' : ''} <span style={{ fontSize: '10px', fontWeight: 400, color: 'var(--text-muted)' }}>{TOTAL_SHORT[fn]}</span>
+          {text} <span style={{ fontSize: '10px', fontWeight: 400, color: 'var(--text-muted)' }}>{short}</span>
         </td>)
     }
     if (onDeleteRow) cells.push(<td key="del" style={{ ...tdStyle, ...style, cursor: 'inherit' }} />)
@@ -465,6 +497,7 @@ export default function DataGrid({
         padding: '6px 10px', borderBottom: '1px solid var(--border)',
         background: 'var(--surface)', flexShrink: 0, fontSize: '12px',
       }}>
+        {cards && <ViewSwitch view={view} onView={changeView} />}
         {!searchControlled && (
           <input
             value={ownSearch}
@@ -481,6 +514,11 @@ export default function DataGrid({
           onlyTotals={onlyTotals} onOnlyTotals={on => changeGrouping({ onlyTotals: on })}
           onCollapseAll={() => changeGrouping({ collapsed: allKeys(tree) })}
           onExpandAll={() => changeGrouping({ collapsed: [] })} />
+        {inCards && (
+          <CardBar columns={columns} rows={rows} sorting={sorting} maxSort={MAX_SORT_LEVELS} onSorting={setSorting}
+            filters={columnFilters} filterRef={filterBtnRef} filterOpen={!!filterCol} onFilter={openFilter} onCloseFilter={() => closeFilter(false)}
+            choices={cardChoices} onChoices={setCardChoices} />
+        )}
         {searchControlled && search !== '' && (
           <Chip label={`busca: «${search}»`} onRemove={() => setSearch('')} />
         )}
@@ -498,6 +536,16 @@ export default function DataGrid({
         )}
       </div>
 
+      {inCards ? (
+        <CardGrid scrollRef={wrapRef} items={items} card={card} toText={toText} maxHeight={maxHeight}
+          selectedId={selected?.rowId ?? null} onOpen={onOpenRow}
+          onSelect={id => setSelected(id == null ? null : { rowId: id, col: selected?.col ?? columns[0] })}
+          isPinnedOut={row => pins.has(row.id) && !passesFilters(row.original)}
+          onToggleGroup={toggleGroup} onlyTotals={onlyTotals}
+          describeTotals={aggs => totalCols.map(c => describeTotal(c, aggs[c]))}
+          grand={totalCols.length ? { count: plural(visible.length), aggs: grand } : null}
+          resetKey={filterSig + JSON.stringify([sorting, levels])} />
+      ) : (
       <div ref={wrapRef} tabIndex={0} onKeyDown={onGridKeyDown}
         style={{ flex: '1 1 auto', minHeight: 0, overflow: 'auto', outline: 'none', maxHeight }}>
         <table style={{ borderCollapse: 'collapse', tableLayout: 'fixed', width: `${totalWidth}px`, minWidth: '100%', fontSize: '13px' }}>
@@ -673,6 +721,7 @@ export default function DataGrid({
           )}
         </table>
       </div>
+      )}
 
       {/* O painel do filtro fica FORA da area que rola (nao recebe o teclado da
           grade) e e desenhado no body, em posicao fixa: nao mexe na geometria
@@ -681,7 +730,7 @@ export default function DataGrid({
         <ColumnFilterPopover
           key={filterCol}
           column={table.getColumn(filterCol)}
-          anchor={thRefs.current[filterCol]}
+          anchor={inCards ? filterBtnRef.current : thRefs.current[filterCol]}
           numeric={filterNumeric}
           cond={condOf(filterCol)}
           onChange={cond => setColumnFilter(filterCol, cond)}

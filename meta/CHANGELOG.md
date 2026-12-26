@@ -10,6 +10,24 @@
 
 ---
 
+## [0.1.23] — 2026-12-26
+### Adicionado
+- **JSON, Formulário — vista de cards:** o botão «Tabela | Cards», no começo da barra de cada lista, mostra os mesmos registros como cards. Busca, filtros, ordem, grupos e totais valem nas duas vistas e não se perdem na troca.
+- **O card** traz título, nº da linha e até 6 campos, escolhidos sozinhos; campo vazio não ocupa espaço, e texto longo corta em 2 linhas. **«Campos ▾»** troca o título e o que aparece.
+- **Imagem no card**, só quando você escolhe o campo dela em «Campos ▾»: até lá, nenhum site é chamado.
+- **Um clique (ou Enter) abre o registro completo**, e é lá que se edita. As setas andam entre os cards.
+- **«Ordenar:» e «Filtrar ▾»** na barra dos cards, que não têm cabeçalho de coluna.
+
+### Modificado
+- **O layout «Cards» das seções agora se chama «Blocos».** É o mesmo layout; «Cards» passou a ser o nome dos registros.
+- **Registro completo:** Esc fecha a janela (com um campo aberto, cancela só o campo).
+
+### Corrigido
+- **Registro editado na janela** que deixa de passar no filtro continua à vista, com o ponto âmbar; e, se muda de grupo, o grupo novo abre. Antes isso só valia para a edição na célula.
+- **Com o registro completo aberto**, o teclado não mexe mais na tabela que está atrás.
+
+---
+
 ## [0.1.22] — 2026-12-25
 ### Adicionado
 - **JSON, Formulário — o arquivo que é uma lista de objetos abre como tabela**, na tela toda, com busca, filtros, ordem, grupos, totais, edição e registro completo. Antes, cada registro virava um bloco solto («0», «1», «2»…).

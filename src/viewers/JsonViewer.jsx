@@ -1,4 +1,4 @@
-import { useState, useCallback, useMemo, useEffect } from 'react'
+import { useState, useCallback, useMemo, useEffect, useRef } from 'react'
 import { useApp } from '../context/AppContext'
 import DataGrid from '../components/DataGrid'
 
@@ -309,6 +309,16 @@ function RowDetailModal({ row, rowIdx, path, onUpdate, onClose }) {
   // Erro de tipo da edicao em curso (FIX-004).
   const [editErr, setEditErr] = useState(null)
 
+  // O foco vem para a janela ao abrir e volta para a grade ao fechar: Esc fecha
+  // o registro (num campo aberto, so cancela o campo), e as teclas nao chegam a
+  // grade atras. Fechar um campo o tira da tela e o foco cairia no body.
+  const boxRef = useRef(null)
+  useEffect(() => {
+    const back = document.activeElement
+    return () => back?.focus?.({ preventScroll: true })
+  }, [])
+  useEffect(() => { if (editKey === null) boxRef.current?.focus({ preventScroll: true }) }, [editKey])
+
   const startEdit = (k, v) => {
     if (!canEdit || !isEditablePrimitive(v)) return
     setEditVal(v === null ? '' : typeof v === 'string' ? v : String(v))
@@ -333,8 +343,14 @@ function RowDetailModal({ row, rowIdx, path, onUpdate, onClose }) {
       }}
     >
       <div
+        ref={boxRef}
+        tabIndex={-1}
+        role="dialog"
+        aria-label="Registro completo"
+        onKeyDown={e => { if (e.key === 'Escape') { e.preventDefault(); onClose() } }}
         onClick={e => e.stopPropagation()}
         style={{
+          outline: 'none',
           background: 'var(--surface)', borderRadius: 'var(--radius-md)',
           maxWidth: '640px', width: '92%', maxHeight: '80vh', overflowY: 'auto',
           boxShadow: '0 8px 40px rgba(0,0,0,0.3)',
@@ -376,7 +392,7 @@ function RowDetailModal({ row, rowIdx, path, onUpdate, onClose }) {
                       // em qualquer input do projeto. Em string, Enter é quebra de linha
                       // de propósito — o valor pode ser texto longo (ex: text_content).
                       if (e.key === 'Enter' && typeof v !== 'string') { e.preventDefault(); commitEdit(k, v) }
-                      if (e.key === 'Escape') setEditKey(null)
+                      if (e.key === 'Escape') { e.stopPropagation(); setEditKey(null) }
                     }}
                     rows={typeof v === 'string' && v.length > 60 ? 5 : 1}
                     style={{
@@ -443,6 +459,10 @@ function ArrayTable({ value, path, onUpdate, fill = false }) {
   // cada render, entao o modal mostra o valor ja gravado depois de uma edicao
   const [openIdx, setOpenIdx] = useState(null)
   const canEdit = !!onUpdate && !!path
+  // A vista mora na grade; aqui so para a linha de ajuda dizer os gestos certos
+  const [view, setView] = useState(() => getGridState(gridKey)?.view)
+  // Ultimo registro editado no modal: a grade o mantem a vista (DEC-015)
+  const [touched, setTouched] = useState(null)
 
   const commitCell = (idx, col, text) => {
     const r = parseEditedValue(value[idx]?.[col] ?? null, text)
@@ -467,12 +487,14 @@ function ArrayTable({ value, path, onUpdate, fill = false }) {
           onOpenRow={setOpenIdx}
           maxHeight={fill ? undefined : TABLE_MAX_HEIGHT}
           initialState={getGridState(gridKey)}
-          onStateChange={state => saveGridState(gridKey, state)}
+          onStateChange={state => { saveGridState(gridKey, state); setView(state.view) }}
+          cards
+          touched={touched}
         />
       </div>
 
       <div style={{ fontSize: '10px', color: 'var(--text-faint)', marginTop: '5px', flexShrink: 0 }}>
-        {value.length} linhas · clique seleciona · setas movem · Enter, F2 ou digitar edita · Enter grava e desce · Tab avança · Esc cancela · clique no cabeçalho ordena (Shift+clique soma nível) · ▾ filtra, agrupa e soma (Alt+↓) · clique no grupo recolhe (Alt+clique: o nível todo) · o nº da linha (ou Shift+Enter) abre o registro completo{canEdit ? '' : ' · edição indisponível para esta seção'}
+        {view === 'cards' ? `${value.length} registros · clique (ou Enter) abre o registro completo, e é lá que se edita · setas andam entre os cards · Esc tira a seleção · clique no grupo recolhe (Alt+clique: o nível todo)` : <>{value.length} linhas · clique seleciona · setas movem · Enter, F2 ou digitar edita · Enter grava e desce · Tab avança · Esc cancela · clique no cabeçalho ordena (Shift+clique soma nível) · ▾ filtra, agrupa e soma (Alt+↓) · clique no grupo recolhe (Alt+clique: o nível todo) · o nº da linha (ou Shift+Enter) abre o registro completo</>}{canEdit ? '' : ' · edição indisponível para esta seção'}
       </div>
 
       {openIdx !== null && value[openIdx] && (
@@ -480,7 +502,10 @@ function ArrayTable({ value, path, onUpdate, fill = false }) {
           row={value[openIdx]}
           rowIdx={openIdx}
           path={path}
-          onUpdate={onUpdate}
+          onUpdate={onUpdate && ((p, v) => {
+            onUpdate(p, v)
+            setTouched(t => ({ rowIdx: openIdx, col: p[p.length - 1], nonce: (t?.nonce ?? 0) + 1 }))
+          })}
           onClose={() => setOpenIdx(null)}
         />
       )}
@@ -546,7 +571,7 @@ function hasTable({ type, value }) {
   return isArrayOfObjects(value) || (type === 'object' && Object.values(value).some(isArrayOfObjects))
 }
 
-// Layout A — Cards em grade.
+// Layout A — Blocos em grade («Cards» ate a 0.1.22; o nome passou para os registros, DEC-020).
 // Seções que mostram tabela (hasTable) ocupam a largura TOTAL da grade —
 // espremer uma tabela de 10 colunas num card de 260px é o que causava a
 // aparência de "vazio" no print original. Seções simples continuam em grade.
@@ -627,9 +652,9 @@ function PanelLayout({ sections, onUpdate }) {
   )
 }
 
-// Container do formulário com sub-switcher Cards / Tabs / Painel
+// Container do formulário com sub-switcher Blocos / Tabs / Painel
 const FORM_LAYOUTS = [
-  { key: 'cards', label: 'Cards' },
+  { key: 'cards', label: 'Blocos' }, // a chave fica: e o que ja esta gravado no navegador (DEC-020, D2)
   { key: 'tabs', label: 'Tabs' },
   { key: 'painel', label: 'Painel' },
 ]

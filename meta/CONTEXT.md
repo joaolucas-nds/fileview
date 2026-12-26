@@ -98,6 +98,9 @@ fileview/
     │   ├── grid/
     │   │   ├── group.js                  # motor de agrupar (fase 4): árvore de grupos, totais e formato do total — sem DOM
     │   │   ├── GroupBar.jsx              # linha «Agrupar:» (pílulas, «+», Só totais, Recolher/Expandir tudo)
+    │   │   ├── card.js                   # regras dos cards (fase 5b), sem DOM: título e campos automáticos, texto, o que é imagem, setas
+    │   │   ├── CardGrid.jsx              # desenho dos cards e dos grupos na vista de cards; só desenho e setas
+    │   │   ├── CardBar.jsx               # «Tabela | Cards», «Ordenar:», «Filtrar ▾», «Campos ▾»
     │   │   ├── ui.js                     # peças que os painéis da grade dividem (posição, moldura, fechar ao clicar fora)
     │   │   └── filter.js                 # motor ÚNICO de filtro da grade: fold (sem acento), valores, padrões palavra a palavra, faixa (`parseNum`, aceita pt-BR) — DEC-015
     │   ├── DropZone.jsx                  # tela de boas-vindas quando nenhum arquivo está aberto (drag-and-drop + click)
@@ -170,7 +173,7 @@ Transforma o JSON num formulário visual. Pipeline:
    - `type === 'array'` E `isArrayOfObjects(value)` (todo elemento é objeto não-array) → `ArrayTable` (ver abaixo).
    - `type === 'array'` de primitivos → `PrimitiveList` (chips).
    - primitivo solto → `Field` único.
-3. Três layouts alternativos para exibir as seções, trocáveis via sub-switcher `Layout: Cards | Tabs | Painel` (persistido em `localStorage['fv-json-layout']`):
+3. Três layouts alternativos para exibir as seções, trocáveis via sub-switcher `Layout: Blocos | Tabs | Painel` (persistido em `localStorage['fv-json-layout']`; «Blocos» grava `cards`, o nome que tinha até a 0.1.22):
    - **`CardLayout`** — grid responsivo (`minmax(260px,1fr)`). Seções que mostram tabela (`hasTable`: a lista, ou o objeto com lista dentro) recebem `gridColumn: '1 / -1'` — ocupam a linha inteira da grade em vez de ficar espremidas num card estreito (era o bug reportado em 2026-07-01: tabela de 10 colunas num card de 260px parecia vazia).
    - **`TabLayout`** — uma aba por chave de 1º nível.
    - **`PanelLayout`** — navegação lateral (148px) + conteúdo à direita. Nele e no `TabLayout`, o `SectionContent` leva `key={active.key}`: sem ela, o filtro de uma tabela passa para a da outra seção (FIX-008).
@@ -180,7 +183,7 @@ Transforma o JSON num formulário visual. Pipeline:
    - Gravação: `commitCell(idx, col, texto)` → `parseEditedValue(original, texto)`; inválido devolve `{ ok: false, error }` e a grade mantém o campo aberto (FIX-004); válido chama `onUpdate([...path, idx, col], valor)` com `idx` = índice ORIGINAL no array (FIX-002).
    - **`RowDetailModal`** abre pelo **número da linha** (clique ou Shift+Enter na célula selecionada). O modal recebe `value[openIdx]` a cada render: depois de editar nele, mostra o valor gravado. Edita como antes: `string` em `<textarea>` (Enter = quebra de linha; Esc cancela; blur confirma), `number`/`boolean`/`null` com Enter confirmando.
 5. **Edição inline** — todos os pontos de edição do Formulário (Field, células do `ArrayTable`, `RowDetailModal`) e a Árvore chamam o MESMO `handleUpdate(path, novoValor)`, com `path` em LISTA de chaves (FIX-004 — nunca texto pontuado).
-   - `Field` (Cards/Tabs/Painel): duplo clique → `<input>`; Enter confirma, Esc cancela.
+   - `Field` (Blocos/Tabs/Painel): duplo clique → `<input>`; Enter confirma, Esc cancela.
    - Helpers: `isEditablePrimitive(v)` (só folha string/number/boolean/null edita) e `parseEditedValue(original, text)` (valida e devolve `{ ok, value }` ou `{ ok: false, error }`; `null` infere o tipo do que se digita).
    - `PrimitiveList` (chips de arrays de primitivos) continua SOMENTE LEITURA — ver IDEAS.
 
@@ -205,7 +208,12 @@ Transforma o JSON num formulário visual. Pipeline:
 - **Linha «à vista» com grupo:** entra na contagem e no total do grupo dela, como já entra no «N / total».
 - **Totais:** `parseNum` do motor de filtro; vazio não conta; texto conta à parte e marca `*`. `numberStyle`/`formatTotal` seguem a coluna (vírgula, milhar, casas; média com pelo menos 2). A coluna com total alarga ao ESCOLHER o total, para o maior caber; editar e filtrar não mexem nela (FIX-005). Limite herdado do `parseNum`: `1.234` sem vírgula soma como 1,234.
 - **Teto de 500 valores (`MAX_GROUP_VALUES`):** coluna acima dele não agrupa; se um filtro sai e a coluna agrupada passa do teto, o nível fica desligado (pílula riscada) até voltar a caber.
-- **Sem virtualização ainda:** todas as linhas visíveis vão para o DOM. 50 mil linhas (`../261112-roteiro-teste/teste-50k.csv`) abrem em poucos segundos e rolam sem travar `[relatado pelo dono, 0.1.12]`. Motor da 3a com 50 mil linhas, sem DOM: faceta do `id` 92 ms, filtro 25 ms, busca + filtro 149 ms `[medido pelo chat em 2026-12-01, contêiner]`.
+- **Cards (fase 5b, desde 0.1.23, DEC-020):** com a prop `cards` (só o `ArrayTable` passa; o CSV não tem registro completo), a barra troca entre a tabela e o `CardGrid`, que desenha os MESMOS `items`. Filtro, ordem, grupo e total continuam no `DataGrid`. Nos cards não há edição por tecla: `onOpenRow` abre o registro, com o índice ORIGINAL (FIX-002). Vista e escolhas (`view`, `card: {title, fields, image}`; null = automático) vão no `onStateChange`, por arquivo aberto.
+- **Painel do ▾ nos cards** se ancora no botão «Filtrar ▾» (`filterBtnRef`), porque não há `<th>`.
+- **`touched`:** registro editado fora da grade (no `RowDetailModal`) entra em `pins` e passa pelo `reveal`, como o editado na célula. Vale também na tabela.
+- **Desenho de 200 em 200 cards** (`PAGE`), conforme se rola; selecionado longe é desenhado antes de rolar até ele. Com 10 mil registros, abrir os cards levou de 0,7 a 2,7 s e cada página nova, até 0,2 s; voltar à tabela, que desenha tudo, de 7 a 12 s `[medido pelo chat em 2026-12-26, Chrome no contêiner]`.
+- **Imagem:** só do campo escolhido, só `https:`, `http:` e `data:image/` (`imageUrl`), com `no-referrer`. Nunca escolha o campo de imagem sozinho: o FileView não chama site nenhum ao abrir um JSON (D4).
+- **Sem virtualização na tabela ainda:** todas as linhas visíveis vão para o DOM. 50 mil linhas (`../261112-roteiro-teste/teste-50k.csv`) abrem em poucos segundos e rolam sem travar `[relatado pelo dono, 0.1.12]`. Motor da 3a com 50 mil linhas, sem DOM: faceta do `id` 92 ms, filtro 25 ms, busca + filtro 149 ms `[medido pelo chat em 2026-12-01, contêiner]`.
 
 ## Como o MarkdownEditor funciona
 
@@ -260,8 +268,8 @@ O ASU (patches `.yaml`) foi usado de 2026-06-27 a 2026-11-07 e está desligado; 
 - `src/context/AppContext.jsx` — estado global; PDFs devem ser Blob URL, nunca ArrayBuffer.
 - `src/editors/MarkdownEditor.jsx`, `markdownExtensions.js`, `preserveSource.js` — configuração Tiptap; `StarterKit.configure({ codeBlock: false })` obrigatório. Mexer aqui pode apagar conteúdo do dono em silêncio: rode `test-editar.jsx` e `test-editar-reais.jsx` (DEC-019).
 - `src/App.css` — todas as CSS vars e classes `.md-output`/`.tiptap-editor`; mudança reflete em tudo.
-- `src/viewers/JsonViewer.jsx` — Árvore + FormView (Cards/Tabs/Painel) + `ArrayTable` (no `DataGrid` desde 0.1.13) + edição inline do Field e do `RowDetailModal`. `parseSections`/`SectionContent` compartilhados pelos 3 layouts; `handleUpdate` (no componente principal) é a mesma função para TODOS os pontos de edição, com o caminho em LISTA de chaves (FIX-004) e o índice ORIGINAL do array (FIX-002). `serializeLike` regrava no formato do arquivo (DEC-013).
-- `src/components/DataGrid.jsx` — grade compartilhada (DEC-013). A edição volta pelo índice ORIGINAL da linha (FIX-002); a largura das colunas é fixa depois da abertura (FIX-005); Ctrl+Z não é tratado aqui (é do arquivo). Mexer aqui afeta o CSV e o JSON (rode os dois roteiros). Props opcionais que o JSON usa: `toText`, `renderCell`, `canEditCell`, `onOpenRow`, `maxHeight`; `onCommit` pode recusar com `{ ok: false, error }`. Desde 0.1.14: `search`/`onSearchChange` (busca controlada, o CSV), `initialState`/`onStateChange` (estado por arquivo, D3); o filtro passa SEMPRE pelo motor `src/components/grid/filter.js` — filtro novo (3b) entra lá, nunca num segundo motor (M8). Agrupar e totais moram em `src/components/grid/group.js`, sem DOM.
+- `src/viewers/JsonViewer.jsx` — Árvore + FormView (Blocos/Tabs/Painel) + `ArrayTable` (no `DataGrid` desde 0.1.13) + edição inline do Field e do `RowDetailModal`. `parseSections`/`SectionContent` compartilhados pelos 3 layouts; `handleUpdate` (no componente principal) é a mesma função para TODOS os pontos de edição, com o caminho em LISTA de chaves (FIX-004) e o índice ORIGINAL do array (FIX-002). `serializeLike` regrava no formato do arquivo (DEC-013).
+- `src/components/DataGrid.jsx` — grade compartilhada (DEC-013). A edição volta pelo índice ORIGINAL da linha (FIX-002); a largura das colunas é fixa depois da abertura (FIX-005); Ctrl+Z não é tratado aqui (é do arquivo). Mexer aqui afeta o CSV e o JSON (rode os dois roteiros). Props opcionais que o JSON usa: `toText`, `renderCell`, `canEditCell`, `onOpenRow`, `maxHeight`; `onCommit` pode recusar com `{ ok: false, error }`. Desde 0.1.23: `cards` e `touched`. Desde 0.1.14: `search`/`onSearchChange` (busca controlada, o CSV), `initialState`/`onStateChange` (estado por arquivo, D3); o filtro passa SEMPRE pelo motor `src/components/grid/filter.js` — filtro novo (3b) entra lá, nunca num segundo motor (M8). Agrupar e totais moram em `src/components/grid/group.js`, sem DOM.
 - `src/viewers/CsvViewer.jsx` — `serialize` preserva o formato do arquivo (DEC-013); `commitValue` grava no `data` cru pelo índice original.
 - `vite.config.js` — `base: './'` obrigatório para GitHub Pages; não remover.
 - `.github/workflows/deploy.yml` — pipeline de deploy automático; node-version 24; não remover. Push na `main` = produção.

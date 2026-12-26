@@ -1,7 +1,7 @@
 # SPEC — Fase 5 da grade de dados: cards para os registros do JSON
 
 > **Origem:** DEC-013 (fase 5) e a opção D de `meta/analises/261117-ANALISE-ux-tabelas-e-json.md` («galeria tipo Airtable/Notion: cada objeto do array vira um card, com campo-título e campos visíveis escolhidos; mesmos filtros e agrupamentos da grade»). Pedido do dono de 2026-11-17: «cards para campos repetidos como um banco».
-> **Status:** DECIDIDA pelo dono em 2026-12-25: opção (a) em D1, D2, D3, D4 e D5 (DEC-020). Parte 5a publicada na 0.1.22 (`5fc8d5b`, wo0024; falta a conferência na tela); a 5b espera o roteiro da 0.1.18.
+> **Status:** DECIDIDA pelo dono em 2026-12-25: opção (a) em D1, D2, D3, D4 e D5 (DEC-020). Parte 5a publicada na 0.1.22 (`5fc8d5b`, wo0024; falta a conferência na tela). Roteiro da 0.1.18 conferido 14/14 em 2026-12-26; parte 5b escrita na 0.1.23 (wo0025), falta a conferência na tela.
 > **Vale para:** listas de objetos do JSON, no modo Formulário. O CSV fica fora (ver «Fora de escopo»).
 > **Referências lidas em 2026-12-25:** a Mapoteca NÃO tem vista de cards; o mais próximo é o `HoverCard.svelte` (card de 268 px: imagem, título, descrição cortada em 100 caracteres). Airtable (gallery view) e Notion (gallery view), pela documentação e pelo fórum — ver o fim.
 
@@ -82,8 +82,9 @@ O segundo formato é o mais comum num «banco» exportado, e o terceiro é o de 
 - **É o mesmo `DataGrid`:** os cards entram como segundo desenho sobre os mesmos `items` (`{kind:'group'|'row'}`) da fase 4. Nenhum filtro, ordem ou total é escrito de novo (M8 da análise). O desenho mora num arquivo novo, `src/components/grid/CardGrid.jsx`: o `DataGrid.jsx` já passa de mil linhas.
 - **Onde se guarda:** com os filtros e grupos, por arquivo aberto, em memória, até fechar (a regra da DEC-015 e da DEC-017). A análise de novembro deixou em aberto o `localStorage`; a DEC-017 já respondeu por que não.
 - **Lista na raiz:** o caminho da seção é `[]`; a edição vira `[índice, coluna]` e usa o `handleUpdate` como está. Com uma seção só, a barra «Layout:» some.
-- **Muitos registros:** os cards são desenhados de 200 em 200, conforme se rola. A tabela desenha tudo, mas um card tem muito mais peças que uma linha. O número é estimativa: a WO mede com 10 mil registros e ajusta.
+- **Muitos registros:** os cards são desenhados de 200 em 200, conforme se rola. A tabela desenha tudo, mas um card tem muito mais peças que uma linha. Medido em 2026-12-26 com 10 mil registros (Chrome no contêiner): cada página nova leva de 0,1 a 0,2 s; o 200 ficou.
 - **Imagem (se D4 for a ou b):** só `https:`, `http:` e `data:image/`, com `loading="lazy"` e sem enviar o endereço do FileView (`referrerpolicy="no-referrer"`). Imagem que não carrega some sem deixar buraco.
+- **Definido ao escrever a 5b:** «Ordenar:» e «Filtrar ▾» só aparecem nos cards (a tabela já tem o cabeçalho); o total de um grupo vem escrito com o nome do campo («soma de pontos 260»), por não haver coluna para alinhar; «Imagem» só lista campos em que há algum endereço de imagem.
 - **Largura do card:** mínimo de 240 px, sem controle de tamanho nesta fase.
 
 ## Fora de escopo

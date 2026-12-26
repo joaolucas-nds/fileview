@@ -16,7 +16,8 @@
 - **Blob URL** — URL do tipo `blob:http://localhost:5173/...` criada com `URL.createObjectURL(blob)`. É como o PDF fica no estado React (`content`) e o que o `<iframe>` do `PdfViewer` abre (DEC-012); nasceu para evitar o ArrayBuffer detachado pelo worker do PDF.js (FIX-001). Deve ser revogada com `URL.revokeObjectURL` ao fechar o arquivo.
 - **DataGrid** — `src/components/DataGrid.jsx`, a grade de dados compartilhada (DEC-013, fase 2b): TanStack Table v8 por baixo, seleção de célula por teclado, edição por cima da célula, largura de coluna fixa depois da abertura. A identidade da linha é o índice no dado original.
 - **`__dataIdx`** *(até 0.1.11)* — campo que o CsvViewer antigo injetava em cada linha filtrada para lembrar o índice original (FIX-002). Desde a 0.1.12 o `DataGrid` usa o próprio índice como identidade da linha.
-- **FormView** — o modo Formulário do JsonViewer; converte o JSON num layout visual (Cards/Tabs/Painel) em vez de árvore de nós.
+- **FormView** — o modo Formulário do JsonViewer; converte o JSON num layout visual (Blocos/Tabs/Painel; «Blocos» se chamava «Cards» até a 0.1.22) em vez de árvore de nós.
+- **Card** — desde a 0.1.23, um REGISTRO de uma lista do JSON na vista de cards da grade (`grid/CardGrid.jsx`, DEC-020). O layout de seções que tinha esse nome é «Blocos».
 - **ArrayTable** — componente do JsonViewer que mostra um array de objetos como tabela. Desde 0.1.13 usa o `DataGrid` (DEC-014): sem paginação, rola por dentro, ordena pelo cabeçalho, célula selecionável.
 - **RowDetailModal** — overlay do `ArrayTable` com o registro completo, campo por campo. Desde 0.1.13 abre pelo **número da linha** (clique ou Shift+Enter, DEC-014); edita com `<textarea>` para string e `<input>` para number/boolean/null.
 - **`ROW_CLICK_DELAY`** *(até 0.1.12)* — atraso de 220 ms do clique na linha antes de abrir o modal, para o duplo clique poder cancelar (DEC-010). Saiu na 0.1.13: o modal abre pelo número da linha (DEC-014).
